@@ -19,3 +19,26 @@ jobs:
           find . -name '*.js' -not -path './node_modules/*' -print0 \
             | xargs -0 -r -n1 node --check
           echo "All JS files parse."
+
+  php-syntax:
+    name: PHP syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - run: |
+          set -euo pipefail
+          find . -name '*.php' -not -path './vendor/*' -print0 \
+            | xargs -0 -r -n1 php -l
+          echo "All PHP files parse."
+
+  json:
+    name: JSON validity check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          node -e "const fs=require('fs');const files=['public/manifest.json','package.json'];for(const f of files){JSON.parse(fs.readFileSync(f,'utf8'));console.log(f+' OK')}console.log('All JSON files valid.')"

@@ -97,7 +97,7 @@ function showToast(message,undo){
     const btn=document.createElement('button');
     btn.type='button';
     btn.className='toast-undo';
-    btn.textContent='Undo';
+    btn.textContent=PlanifyI18n.t('common.undo');
     btn.addEventListener('click',()=>{clearTimeout(toastTimer);toast.classList.remove('show');undo();});
     toast.appendChild(btn);
   }
@@ -120,6 +120,19 @@ function route(){
 }
 /* routing pauses while zen focus mode owns the screen */
 window.addEventListener('hashchange',()=>{if(!zen.active)route()});
+navItems.forEach(item=>{
+  const lbl=item.querySelector('span:not(.nav-count)');
+  const labelMap={
+    dashboard:PlanifyI18n.t('nav.dashboard'),
+    insights:PlanifyI18n.t('nav.insights'),
+    tasks:PlanifyI18n.t('nav.myTasks'),
+    calendar:PlanifyI18n.t('nav.myCalendar'),
+    booking:PlanifyI18n.t('nav.book'),
+    availability:PlanifyI18n.t('nav.availability'),
+    settings:PlanifyI18n.t('nav.settings'),
+  };
+  if(lbl)lbl.textContent=labelMap[item.dataset.page]||item.dataset.page;
+});
 navItems.forEach(item=>item.addEventListener('click',()=>openPage(item.dataset.page)));
 document.querySelectorAll('[data-page-link]').forEach(btn=>btn.addEventListener('click',()=>{location.hash=btn.dataset.pageLink}));
 
@@ -195,7 +208,7 @@ function addFocusMins(mins){
 
 function renderGreeting(){
   const h=new Date().getHours();
-  const part=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const part=h<12?PlanifyI18n.t('nav.greetMorning'):h<18?PlanifyI18n.t('nav.greetAfternoon'):PlanifyI18n.t('nav.greetEvening');
   const greet=document.querySelector('#dashboard-greeting');
   if(greet)greet.textContent=`${part}, ${USER_NAME}`;
   const date=document.querySelector('#dashboard-date');
@@ -203,7 +216,7 @@ function renderGreeting(){
 }
 
 function nextAppointmentLabel(upcoming){
-  if(!upcoming.length)return 'Nothing booked yet';
+  if(!upcoming.length)return PlanifyI18n.t('booking.nothingYet');
   const nowD=new Date();
   const todayNoon=new Date(`${TODAY}T12:00:00`);
   for(const m of upcoming){
@@ -262,7 +275,7 @@ function renderInsights(){
   if(note){
     const parts=[`Averaging ${stats.avg14} min a day`,`${stats.activeDays} active day${stats.activeDays===1?'':'s'} of 14`];
     if(stats.best)parts.push(`best streak ${stats.best} day${stats.best===1?'':'s'}`);
-    note.textContent=`${parts.join(' · ')}. Every finished focus block lands here.`;
+    note.textContent=PlanifyI18n.t('focus.historyNote',{avg:stats.avg14,activeDays:stats.activeDays,best:stats.best||0});
   }
 
   const review=CORE.weekReview({tasks,meetings,focusDays:focusDays(),today:TODAY});
@@ -305,7 +318,7 @@ function renderInsights(){
 renderInsights();
 document.querySelector('#insights-refresh')?.addEventListener('click',()=>{
   renderInsights();
-  showToast('Insights refreshed');
+  showToast(PlanifyI18n.t('insights.refreshed'));
 });
 
 /* ---- Your agenda: next 5 days from today + that day's timeline ---- */
@@ -421,7 +434,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!notifPanel.hidden)
 document.querySelector('#notif-mark-read').addEventListener('click',()=>{
   notifUnread=false;
   syncNotifDot();
-  showToast('All notifications marked as read');
+  showToast(PlanifyI18n.t('notifications.markedRead'));
 });
 
 /* ---- desktop reminders: real Web Notifications for deadlines + meetings ---- */
@@ -441,18 +454,18 @@ function syncReminderUI(){
   if(!btn||!status)return;
   if(typeof Notification==='undefined'){
     btn.hidden=true;
-    status.textContent='This browser does not support desktop reminders.';
+    status.textContent=PlanifyI18n.t('reminders.statusUnsupported');
     return;
   }
   if(Notification.permission==='granted'){
     btn.hidden=true;
-    status.textContent='Desktop reminders are on — deadlines and meetings, once per event.';
+    status.textContent=PlanifyI18n.t('reminders.statusOn');
   }else if(Notification.permission==='denied'){
     btn.hidden=true;
-    status.textContent='Blocked — allow notifications for this site in your browser settings.';
+    status.textContent=PlanifyI18n.t('reminders.statusBlocked');
   }else{
     btn.hidden=false;
-    status.textContent='Deadline + meeting alerts, once per event.';
+    status.textContent=PlanifyI18n.t('reminders.statusAlert');
   }
 }
 function checkReminders(force){
@@ -462,17 +475,17 @@ function checkReminders(force){
     try{new Notification(r.title,{body:r.body,tag:r.key});}catch{}
     markReminderSeen(r.key);
   });
-  if(due.length&&force)showToast(`${due.length} reminder${due.length>1?'s':''} sent`);
+  if(due.length&&force)showToast(PlanifyI18n.t('reminders.sent',{count:due.length}));
   return due.length;
 }
 document.querySelector('#notif-enable')?.addEventListener('click',async()=>{
-  if(typeof Notification==='undefined'){showToast('This browser does not support desktop reminders');return;}
+  if(typeof Notification==='undefined'){showToast(PlanifyI18n.t('reminders.unsupported'));return;}
   try{
     const perm=await Notification.requestPermission();
     syncReminderUI();
-    if(perm==='granted'){showToast('Desktop reminders enabled');checkReminders(true);}
-    else showToast('Reminders stay off until permission is granted');
-  }catch{showToast('Could not request reminder permission');}
+    if(perm==='granted'){showToast(PlanifyI18n.t('reminders.enabled'));checkReminders(true);}
+    else showToast(PlanifyI18n.t('reminders.off'));
+  }catch{showToast(PlanifyI18n.t('reminders.failed'));}
 });
 syncReminderUI();
 window.__reminders={
@@ -496,8 +509,8 @@ function renderTasks(){
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const prevRects=new Map();
   if(!reduceMotion)document.querySelectorAll('#kanban .kanban-card[data-task-id]').forEach(c=>prevRects.set(c.dataset.taskId,c.getBoundingClientRect()));
-  document.querySelector('#kanban').innerHTML=statuses.map(status=>`<section class="kanban-column" data-status="${status}"><div class="column-head"><div><i></i><strong>${status}</strong><span>${data.filter(t=>t.status===status).length}</span></div><button class="card-menu" aria-label="Options"><svg class="ico" aria-hidden="true"><use href="#i-dots"/></svg></button></div>${data.filter(t=>t.status===status).map(task=>`<article class="kanban-card" draggable="true" tabindex="0" data-task-id="${task.id}" aria-label="${task.title}, ${task.priority} priority, due ${formatDate(task.deadline)}. Arrow keys move it between columns."><span class="category">${task.category}${task.repeat?' · <svg class="ico" aria-hidden="true" style="width:11px;height:11px;vertical-align:-1px"><use href="#i-repeat"/></svg>':''}</span><h3>${task.title}</h3><p>${task.description}</p><div class="kanban-foot"><time><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> ${formatDate(task.deadline)}</time><span class="priority-pill ${priorityClass(task.priority)}" title="${task.priority} priority">${CORE.priorityChip(task.priority)}</span></div></article>`).join('')||'<p style="color:var(--muted);font-size:.72rem;text-align:center;padding:25px">No tasks here</p>'}</section>`).join('');
-  document.querySelector('#task-table-body').innerHTML=data.map(task=>`<tr><td><strong>${task.title}</strong>${task.repeat?' <svg class="ico" aria-hidden="true" style="width:12px;height:12px;color:var(--green)"><use href="#i-repeat"/></svg>':''}</td><td><select class="row-status" data-status-for="${task.id}" aria-label="Status for ${task.title}">${statuses.map(s=>`<option value="${s}"${s===task.status?' selected':''}>${s}</option>`).join('')}</select></td><td><span class="priority-pill ${priorityClass(task.priority)}" title="${task.priority} priority">${CORE.priorityChip(task.priority)}</span></td><td>${formatDate(task.deadline)}</td><td><button class="card-menu" data-delete-task="${task.id}">Delete</button></td></tr>`).join('');
+  document.querySelector('#kanban').innerHTML=statuses.map(status=>`<section class="kanban-column" data-status="${status}"><div class="column-head"><div><i></i><strong>${taskStatusLabel(status)}</strong><span>${data.filter(t=>t.status===status).length}</span></div><button class="card-menu" aria-label="Options"><svg class="ico" aria-hidden="true"><use href="#i-dots"/></svg></button></div>${data.filter(t=>t.status===status).map(task=>`<article class="kanban-card" draggable="true" tabindex="0" data-task-id="${task.id}" aria-label="${task.title}, ${task.priority} priority, due ${formatDate(task.deadline)}. Arrow keys move it between columns."><span class="category">${task.category}${task.repeat?' · <svg class="ico" aria-hidden="true" style="width:11px;height:11px;vertical-align:-1px"><use href="#i-repeat"/></svg>':''}</span><h3>${task.title}</h3><p>${task.description}</p><div class="kanban-foot"><time><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> ${formatDate(task.deadline)}</time><span class="priority-pill ${priorityClass(task.priority)}" title="${task.priority} priority">${CORE.priorityChip(task.priority)}</span></div></article>`).join('')||'<p style="color:var(--muted);font-size:.72rem;text-align:center;padding:25px">No tasks here</p>'}</section>`).join('');
+  document.querySelector('#task-table-body').innerHTML=data.map(task=>`<tr><td><strong>${task.title}</strong>${task.repeat?' <svg class="ico" aria-hidden="true" style="width:12px;height:12px;color:var(--green)"><use href="#i-repeat"/></svg>':''}</td><td><select class="row-status" data-status-for="${task.id}" aria-label="Status for ${task.title}">${statuses.map(s=>`<option value="${s}"${s===task.status?' selected':''}>${taskStatusLabel(s)}</option>`).join('')}</select></td><td><span class="priority-pill ${priorityClass(task.priority)}" title="${task.priority} priority">${CORE.priorityChip(task.priority)}</span></td><td>${formatDate(task.deadline)}</td><td><button class="card-menu" data-delete-task="${task.id}">Delete</button></td></tr>`).join('');
   // FLIP: play the position changes captured before the re-render
   if(!reduceMotion)document.querySelectorAll('#kanban .kanban-card[data-task-id]').forEach(c=>{
     if(!c.animate)return;
@@ -537,15 +550,15 @@ function transitionTask(task,nextStatus,message){
   const spawned=nextStatus==='Completed'?spawnRecurring(task):null;
   renderTasks();
   if(nextStatus==='Completed')playTaskSound();
-  const finalMessage=spawned?'Task completed — next week’s copy is scheduled':message;
+  const finalMessage=spawned?PlanifyI18n.t('task.nextWeek'):message;
   return {changed:true,undo:()=>{task.status=prev;unspawnRecurring(spawned);renderTasks();},message:finalMessage};
 }
 
 document.addEventListener('click',e=>{
   const complete=e.target.closest('[data-complete]');
-  if(complete){const task=tasks.find(t=>t.id===Number(complete.dataset.complete));if(task){const next=task.status==='Completed'?'To do':'Completed';const t=transitionTask(task,next,next==='Completed'?'Task completed — nice work!':'Task moved back to your list');if(t.changed)showToast(t.message,t.undo);}}
+  if(complete){const task=tasks.find(t=>t.id===Number(complete.dataset.complete));if(task){const next=task.status==='Completed'?'To do':'Completed';const t=transitionTask(task,next,next==='Completed'?PlanifyI18n.t('task.completed'):PlanifyI18n.t('task.movedBack'));if(t.changed)showToast(t.message,t.undo);}}
   const del=e.target.closest('[data-delete-task]');
-  if(del){const index=tasks.findIndex(t=>t.id===Number(del.dataset.deleteTask));const [removed]=tasks.splice(index,1);renderTasks();showToast('Task deleted',()=>{tasks.splice(index,0,removed);renderTasks();});}
+  if(del){const index=tasks.findIndex(t=>t.id===Number(del.dataset.deleteTask));const [removed]=tasks.splice(index,1);renderTasks();showToast(PlanifyI18n.t('task.deleted'),()=>{tasks.splice(index,0,removed);renderTasks();});}
 });
 
 // Kanban drag & drop — dropping a card into another column changes its status
@@ -586,7 +599,7 @@ kanbanEl.addEventListener('drop',e=>{
   if(!task)return;
   const status=col.dataset.status;
   if(task.status===status)return;
-  const t=transitionTask(task,status,status==='Completed'?'Task completed — nice work!':`“${task.title}” moved to ${status}`);
+  const t=transitionTask(task,status,status==='Completed'?PlanifyI18n.t('task.completed'):PlanifyI18n.t('task.movedTo',{title:task.title,status}));
   if(t.changed)showToast(t.message,t.undo);
 });
 
@@ -595,12 +608,18 @@ document.addEventListener('change',e=>{
   const sel=e.target.closest('.row-status');if(!sel)return;
   const task=tasks.find(t=>t.id===Number(sel.dataset.statusFor));
   if(!task||task.status===sel.value)return;
-  const t=transitionTask(task,sel.value,sel.value==='Completed'?'Task completed — nice work!':`“${task.title}” moved to ${sel.value}`);
+  const t=transitionTask(task,sel.value,sel.value==='Completed'?PlanifyI18n.t('task.completed'):PlanifyI18n.t('task.movedTo',{title:task.title,status:sel.value}));
   if(t.changed)showToast(t.message,t.undo);
 });
 
 // keyboard-operable kanban (a11y): ← / → move the focused card between columns
 const KANBAN_STATUSES=['To do','In progress','Completed'];
+const taskStatusLabel=(s)=>{
+  if(s==='To do')return PlanifyI18n.t('task.statusToDo');
+  if(s==='In progress')return PlanifyI18n.t('task.statusInProgress');
+  if(s==='Completed')return PlanifyI18n.t('task.statusCompleted');
+  return s;
+};
 kanbanEl.addEventListener('keydown',e=>{
   const card=e.target.closest('.kanban-card');
   if(!card)return;
@@ -611,7 +630,7 @@ kanbanEl.addEventListener('keydown',e=>{
   if(!task)return;
   const next=KANBAN_STATUSES[KANBAN_STATUSES.indexOf(task.status)+dir];
   if(!next)return;
-  const t=transitionTask(task,next,next==='Completed'?'Task completed — nice work!':`“${task.title}” moved to ${next}`);
+  const t=transitionTask(task,next,next==='Completed'?PlanifyI18n.t('task.completed'):PlanifyI18n.t('task.movedTo',{title:task.title,status:next}));
   if(!t.changed)return;
   showToast(t.message,t.undo);
   // the board re-renders — put focus back on the same card
@@ -632,9 +651,9 @@ document.querySelectorAll('[data-action="new-task"]').forEach(b=>b.addEventListe
 document.querySelectorAll('[data-action="new-slot"]').forEach(b=>b.addEventListener('click',()=>openModal('#slot-modal')));
 document.querySelectorAll('[data-close-modal]').forEach(b=>b.addEventListener('click',closeModals));
 
-document.querySelector('#task-form').addEventListener('submit',e=>{e.preventDefault();tasks.unshift({id:Date.now(),title:document.querySelector('#new-task-title').value,description:document.querySelector('#new-task-description').value||'No description added.',deadline:document.querySelector('#new-task-deadline').value,priority:document.querySelector('#new-task-priority').value,status:document.querySelector('#new-task-status').value,category:document.querySelector('#new-task-category').value,repeat:document.querySelector('#new-task-repeat')?.checked||false});e.target.reset();closeModals();renderTasks();showToast('Task created successfully');});
+document.querySelector('#task-form').addEventListener('submit',e=>{e.preventDefault();tasks.unshift({id:Date.now(),title:document.querySelector('#new-task-title').value,description:document.querySelector('#new-task-description').value||'No description added.',deadline:document.querySelector('#new-task-deadline').value,priority:document.querySelector('#new-task-priority').value,status:document.querySelector('#new-task-status').value,category:document.querySelector('#new-task-category').value,repeat:document.querySelector('#new-task-repeat')?.checked||false});e.target.reset();closeModals();renderTasks();showToast(PlanifyI18n.t('task.created'));});
 
-document.querySelector('#slot-form').addEventListener('submit',e=>{e.preventDefault();const date=document.querySelector('#slot-date').value;const start=document.querySelector('#slot-start').value;const end=document.querySelector('#slot-end').value;if(end<=start){showToast('End time must be after the start time');return}e.target.reset();closeModals();showToast(`Availability published for ${formatDate(date)}, ${start}–${end}`);});
+document.querySelector('#slot-form').addEventListener('submit',e=>{e.preventDefault();const date=document.querySelector('#slot-date').value;const start=document.querySelector('#slot-start').value;const end=document.querySelector('#slot-end').value;if(end<=start){showToast(PlanifyI18n.t('task.endAfterStart'));return}e.target.reset();closeModals();showToast(PlanifyI18n.t('task.slotPublished',{date:formatDate(date),start,end}));});
 
 function buildCalendar(){
   const grid=document.querySelector('#month-grid');
@@ -709,7 +728,7 @@ document.querySelector('#cal-today').addEventListener('click',()=>{
   const t=new Date();
   calYear=t.getFullYear();calMonth=t.getMonth();calSelected=TODAY;
   buildCalendar();
-  showToast('Jumped to today');
+  showToast(PlanifyI18n.t('nav.today'));
 });
 
 document.querySelector('#month-grid').addEventListener('click',e=>{
@@ -839,9 +858,9 @@ function exportICS(){
     a.click();
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
-    showToast('Calendar exported as planify-calendar.ics');
+    showToast(PlanifyI18n.t('calendar.exported'));
   }catch(err){
-    showToast('Could not export the calendar');
+    showToast(PlanifyI18n.t('calendar.failed'));
   }
 }
 document.querySelector('#cal-export').addEventListener('click',exportICS);
@@ -858,7 +877,7 @@ if(icsFileInput)icsFileInput.addEventListener('change',async()=>{
   try{
     const text=await file.text();
     const events=CORE.parseICS(text);
-    if(!events.length){showToast('No events found in that file');return;}
+    if(!events.length){showToast(PlanifyI18n.t('calendar.noEvents'));return;}
     let addedTasks=0,addedMeetings=0,skipped=0;
     events.forEach(ev=>{
       const iso=isoDate(ev.start);
@@ -878,10 +897,10 @@ if(icsFileInput)icsFileInput.addEventListener('change',async()=>{
     const parts=[];
     if(addedMeetings)parts.push(`${addedMeetings} appointment${addedMeetings>1?'s':''}`);
     if(addedTasks)parts.push(`${addedTasks} task${addedTasks>1?'s':''}`);
-    if(!parts.length)showToast('Everything in that file is already on your calendar');
-    else showToast(`Imported ${parts.join(' and ')}${skipped?` · ${skipped} skipped`:''}`);
+    if(!parts.length)showToast(PlanifyI18n.t('calendar.alreadyThere'));
+    else showToast(PlanifyI18n.t('calendar.imported',{names:parts.join(' and '),skipped:skipped?` · ${skipped} skipped`:''}));
   }catch{
-    showToast('Could not read that .ics file');
+    showToast(PlanifyI18n.t('calendar.readFailed'));
   }finally{
     icsFileInput.value='';
   }
@@ -926,7 +945,7 @@ document.querySelector('#booking-summary').addEventListener('click',e=>{
     const note=document.querySelector('#booking-note').value.trim();
     meetings.push({id:'m'+Date.now(),date:bookDate,time:selectedSlot,title:note?note.slice(0,40):`Meeting with ${selectedProvider.name}`,with:selectedProvider.name,tone:'violet'});
     const label=new Date(`${bookDate}T12:00:00`).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-    showToast(`Appointment booked with ${selectedProvider.name} — ${label} at ${selectedSlot}`);
+    showToast(PlanifyI18n.t('booking.booked',{name:selectedProvider.name,label,slot:selectedSlot}));
     selectedSlot=null;
     buildCalendar();
     renderDashboardStats();
@@ -945,8 +964,8 @@ document.querySelector('#provider-chips').addEventListener('click',e=>{
 });
 
 function renderAvailability(){document.querySelector('#availability-days').innerHTML=availability.map((d,i)=>`<div class="availability-day"><strong>${d.day}</strong><label class="switch-row"><input data-day-toggle="${i}" type="checkbox" ${d.enabled?'checked':''} aria-label="Enable ${d.day}"><span></span></label><div class="hours"><input type="time" value="${d.start}" aria-label="${d.day} start time" ${d.enabled?'':'disabled style="opacity:.4"'}><span>to</span><input type="time" value="${d.end}" aria-label="${d.day} end time" ${d.enabled?'':'disabled style="opacity:.4"'}></div><button class="remove-hour" aria-label="Remove ${d.day} hours"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>`).join('')}
-document.querySelector('#availability-days').addEventListener('change',e=>{if(e.target.matches('[data-day-toggle]')){availability[Number(e.target.dataset.dayToggle)].enabled=e.target.checked;renderAvailability();showToast('Availability updated');}});
-document.querySelector('#copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://planify.ma/abderrahmane')}catch{}showToast('Booking link copied');});
+document.querySelector('#availability-days').addEventListener('change',e=>{if(e.target.matches('[data-day-toggle]')){availability[Number(e.target.dataset.dayToggle)].enabled=e.target.checked;renderAvailability();showToast(PlanifyI18n.t('availability.updated'));}});
+document.querySelector('#copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://planify.ma/abderrahmane')}catch{}showToast(PlanifyI18n.t('booking.copied'));});
 
 // ---- Settings: tab switching ----
 document.querySelector('.settings-nav').addEventListener('click',e=>{
@@ -988,7 +1007,7 @@ settingsForm.addEventListener('submit',e=>{
   e.preventDefault();
   validateProfileEmail();
   if(!settingsForm.checkValidity()){settingsForm.reportValidity();return;}
-  showToast('Profile changes saved');
+  showToast(PlanifyI18n.t('profile.saved'));
 });
 document.querySelector('#settings-cancel').addEventListener('click',()=>{
   for(const [key,value] of settingsInitial){
@@ -997,7 +1016,7 @@ document.querySelector('#settings-cancel').addEventListener('click',()=>{
   }
   settingsForm.querySelectorAll(':invalid').forEach(f=>f.setCustomValidity(''));
   syncProfileEmail();
-  showToast('Changes discarded');
+  showToast(PlanifyI18n.t('common.discard'));
 });
 
 // ---- Settings: profile photo (client-side preview, 2 MB guard) ----
@@ -1006,14 +1025,14 @@ document.querySelector('#change-photo').addEventListener('click',()=>photoInput.
 photoInput.addEventListener('change',()=>{
   const file=photoInput.files[0];
   if(!file)return;
-  if(!/image\/(png|jpe?g)/.test(file.type)){showToast('Please choose a JPG or PNG image');photoInput.value='';return;}
-  if(file.size>2*1024*1024){showToast('Image must be 2 MB or less');photoInput.value='';return;}
+  if(!/image\/(png|jpe?g)/.test(file.type)){showToast(PlanifyI18n.t('profile.invalidImage'));photoInput.value='';return;}
+  if(file.size>2*1024*1024){showToast(PlanifyI18n.t('profile.imageTooBig'));photoInput.value='';return;}
   const reader=new FileReader();
   reader.onload=()=>{
     const avatar=document.querySelector('#profile-avatar');
     avatar.style.backgroundImage=`url(${reader.result})`;
     avatar.textContent='';
-    showToast('Profile photo updated');
+    showToast(PlanifyI18n.t('profile.photoUpdated'));
   };
   reader.readAsDataURL(file);
 });
@@ -1028,13 +1047,13 @@ document.querySelector('[data-settings-panel="notifications"]').addEventListener
 // ---- Settings: booking preferences ----
 const bookingPrefsForm=document.querySelector('#booking-prefs-form');
 const bookingPrefsInitial=new FormData(bookingPrefsForm);
-bookingPrefsForm.addEventListener('submit',e=>{e.preventDefault();showToast('Booking preferences saved');});
+bookingPrefsForm.addEventListener('submit',e=>{e.preventDefault();showToast(PlanifyI18n.t('booking.prefsSaved'));});
 document.querySelector('[data-settings-reset="booking-prefs"]').addEventListener('click',()=>{
   for(const [key,value] of bookingPrefsInitial){
     const field=bookingPrefsForm.elements.namedItem(key);
     if(field)field.value=value;
   }
-  showToast('Changes discarded');
+  showToast(PlanifyI18n.t('common.discard'));
 });
 
 // ---- Settings: security (password rules + match check) ----
@@ -1055,7 +1074,7 @@ securityForm.addEventListener('submit',e=>{
   const keptPhone=securityForm.elements.phone?securityForm.elements.phone.value:'';
   securityForm.reset();
   if(securityForm.elements.phone)securityForm.elements.phone.value=keptPhone;
-  showToast('Password updated');
+  showToast(PlanifyI18n.t('auth.passwordUpdated'));
 });
 
 // ---- Settings: security — phone as a verification tool (second factor) ----
@@ -1072,7 +1091,7 @@ if(verifyPhoneBtn){
     phoneInput.setCustomValidity('');
     verifyPhoneBtn.textContent='Code sent';
     verifyPhoneBtn.disabled=true;
-    showToast(`Verification code sent to ${value}`);
+    showToast(PlanifyI18n.t('auth.codeSent',{value}));
   });
   phoneInput.addEventListener('input',()=>{
     verifyPhoneBtn.textContent='Send verification code';
@@ -1146,14 +1165,14 @@ document.querySelector('#accent-swatches').addEventListener('click',e=>{
   if(!b)return;
   accentLight=b.dataset.accentChoice;
   applyAccent();
-  showToast('Accent colour updated for light mode');
+  showToast(PlanifyI18n.t('theme.accentLight'));
 });
 document.querySelector('#accent-swatches-dark').addEventListener('click',e=>{
   const b=e.target.closest('[data-accent-dark-choice]');
   if(!b)return;
   accentDark=b.dataset.accentDarkChoice;
   applyAccent();
-  showToast('Accent colour updated for dark mode');
+  showToast(PlanifyI18n.t('theme.accentDark'));
 });
 document.querySelector('#density-segment').addEventListener('click',e=>{
   const b=e.target.closest('[data-density-choice]');
@@ -1367,7 +1386,7 @@ if(soundEnabledEl)soundEnabledEl.addEventListener('change',()=>{
   soundOn=soundEnabledEl.checked;
   store.set('planify.sound.on',soundOn?'1':'0');
   if(soundOn)playCue(soundCue);
-  showToast(`Timer sound ${soundOn?'on':'off'}`);
+  showToast(PlanifyI18n.t('focus.sound',{state:soundOn?'on':'off'}));
 });
 if(soundVolumeEl){
   soundVolumeEl.addEventListener('input',()=>{
@@ -1379,8 +1398,8 @@ if(soundVolumeEl){
 }
 const soundPreviewBtn=document.querySelector('#sound-preview');
 if(soundPreviewBtn)soundPreviewBtn.addEventListener('click',()=>{
-  if(!soundOn){showToast('Turn the sound on to preview it');return;}
-  if(soundVolume<=0){showToast('Volume is at 0%');return;}
+  if(!soundOn){showToast(PlanifyI18n.t('focus.soundPreviewOff'));return;}
+  if(soundVolume<=0){showToast(PlanifyI18n.t('focus.volumeZero'));return;}
   playCue(activeCue()); // preview always obeys the user's explicit click, even in quiet hours
 });
 
@@ -1393,7 +1412,7 @@ function syncQuietUI(){
   if(quietEnabledEl)quietEnabledEl.checked=quietOn;
   if(quietStartEl)quietStartEl.value=quietStart;
   if(quietEndEl)quietEndEl.value=quietEnd;
-  if(quietHintEl)quietHintEl.textContent=quietOn?`Silent ${quietStart}–${quietEnd}, including tomorrow morning.`:'No sounds between these times.';
+  if(quietHintEl)quietHintEl.textContent=quietOn?PlanifyI18n.t('focus.quietSilent',{from:quietStart,to:quietEnd}):PlanifyI18n.t('focus.quietNone');
 }
 syncQuietUI();
 if(quietEnabledEl)quietEnabledEl.addEventListener('change',()=>{
@@ -1410,7 +1429,7 @@ if(quietEnabledEl)quietEnabledEl.addEventListener('change',()=>{
   store.set('planify.sound.quiet.start',quietStart);
   store.set('planify.sound.quiet.end',quietEnd);
   syncQuietUI();
-  if(quietOn)showToast(`Quiet hours now ${quietStart}–${quietEnd}`);
+  if(quietOn)showToast(PlanifyI18n.t('focus.quietNow',{from:quietStart,to:quietEnd}));
 }));
 
 /* ---------- Focus timer (pomodoro) ---------- */
@@ -1455,10 +1474,10 @@ function finishSession(){
   if(timerMode==='focus'){
     focusSessions++;
     addFocusMins(25);
-    showToast('Focus block complete — 25 min added to Focus time');
+    showToast(PlanifyI18n.t('focus.blockComplete',{mins:25}));
     timerMode='break';
   }else{
-    showToast('Break over — ready for another focus block');
+    showToast(PlanifyI18n.t('focus.breakOver'));
     timerMode='focus';
   }
   timerLeft=TIMER_DURATIONS[timerMode];
@@ -1606,8 +1625,8 @@ function completeZen(){
   }
   document.querySelector('#zen-stage').hidden=true;
   document.querySelector('#zen-done').hidden=false;
-  document.querySelector('#zen-done-sub').textContent=`${mins} min added to Focus time.${task?` “${task.title}” completed.`:''}`;
-  const pending={message:`Focus session complete — ${mins} min added to Focus time`,undo};
+  document.querySelector('#zen-done-sub').textContent=`${PlanifyI18n.t('focus.added',{mins})}${task?` “${task.title}” completed.`:''}`;
+  const pending={message:PlanifyI18n.t('focus.blockComplete',{mins}),undo};
   setTimeout(()=>{
     if(zen.phase!=='done')return;
     closeZen();
@@ -1617,7 +1636,7 @@ function completeZen(){
 function resetLeaveButton(){
   const btn=document.querySelector('#zen-leave');
   btn.classList.remove('danger');
-  btn.textContent='Leave focus mode';
+  btn.textContent=PlanifyI18n.t('zen.leave');
 }
 function leaveZenNow(){
   const task=zen.task;
@@ -1625,9 +1644,9 @@ function leaveZenNow(){
   if(task&&task.status!=='Completed'){
     task.status='In progress';
     renderTasks();
-    showToast(`Focus session ended early — “${task.title}” marked In progress`);
+    showToast(PlanifyI18n.t('focus.endedEarly',{title:task.title}));
   }else{
-    showToast('Focus session ended early');
+    showToast(PlanifyI18n.t('focus.endedEarlyPlain'));
   }
 }
 function closeZen(){
@@ -1645,7 +1664,7 @@ document.querySelector('#zen-leave').addEventListener('click',()=>{
     zen.confirmLeave=true;
     const btn=document.querySelector('#zen-leave');
     btn.classList.add('danger');
-    btn.textContent='Click again to confirm — task marked In progress';
+    btn.textContent=PlanifyI18n.t('zen.confirmInProgress');
     zen.confirmTimer=setTimeout(()=>{zen.confirmLeave=false;resetLeaveButton();},4000);
     return;
   }

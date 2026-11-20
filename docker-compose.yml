@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    environment:
+      PLANIFY_APP_ENV: production
+      PLANIFY_DB_DRIVER: mysql
+      PLANIFY_DB_HOST: db
+      PLANIFY_DB_NAME: planify
+      PLANIFY_DB_USER: planify
+      PLANIFY_DB_PASS: planify
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: planify
+      MARIADB_USER: planify
+      MARIADB_PASSWORD: planify
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+volumes:
+  db_data:

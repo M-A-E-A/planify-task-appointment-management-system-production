@@ -39,9 +39,7 @@ All of the following exist as **empty files**: no code at all.
 - `models/User.php`, `models/Task.php`, `models/Category.php`, `models/Appointment.php`, `models/AvailabilitySlot.php`
 
 Conclusion: the PHP backend is scaffolding only. Nothing is served, routed, or
-persisted. The README's claim "PHP is only a file server" is accurate but means the
-production brief's backend deliverables (MVC-lite, PDO, migrations, seeds, API) have no
-existing code to extend — greenfield.
+persisted. The README now states the frontend is plain static HTML/CSS/JS (no PHP required) and the PHP backend (JSON API + migrations) is the separate runtime — the backend deliverables (MVC-lite, PDO, migrations, seeds, API) have no existing code to extend, greenfield.
 
 ## 4. Verified dead / orphaned files
 

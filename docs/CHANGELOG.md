@@ -4,6 +4,13 @@ All notable changes to Planify are documented here.
 
 ## [Unreleased]
 
+### Changed — Static frontend entry points (2026-11-21)
+
+- Converted the frontend entry points from PHP file extensions to plain static HTML so the frontend runs on any static host — no PHP / XAMPP required: `public/index.php` → `public/index.html`, `public/login.php` → `public/login.html`, `public/register.php` → `public/register.html`, `public/dashboard.php` → `public/dashboard.html`.
+- Internal references updated (`index.php#dashboard` → `index.html#dashboard`, auth-page links → `.html`), `public/manifest.json` PWA `start_url` → `index.html`.
+- `nginx/planify.conf` → static-first: `index index.html`, `try_files $uri $uri/ /index.html`, backend API via `location /api/`.
+- Docs updated (`README.md`, `FRONTEND.md`, `docs/AUDIT.md`, `docs/DESIGN-KIT.md`).
+
 ### Added — Phase 0 (2026-11-19)
 
 - `docs/AUDIT.md` — verified repository audit (real vs scaffolding vs dead vs broken).

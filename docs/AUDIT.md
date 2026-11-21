@@ -18,12 +18,12 @@ build on yet** beyond the prototype itself.
 
 | Path | Verdict |
 |---|---|
-| `public/index.php` (50,180 B) | **Real.** Intro/landing + app shell + 7 hash-routed pages + task/slot/shortcuts/focus/palette modals + zen overlay. Single-page app, no fetch calls. |
+| `public/index.html` (50,180 B) | **Real.** Intro/landing + app shell + 7 hash-routed pages + task/slot/shortcuts/focus/palette modals + zen overlay. Single-page app, no fetch calls. |
 | `public/assets/js/planify-core.js` (14,816 B, 306 lines) | **Real.** Pure logic UMD (`window.PLANIFY_CORE` + `module.exports`): dates, sort/rank, focus stats, week review, quiet hours, recurring copy, ICS build/parse, reminders. |
 | `public/assets/js/universities.js` (6,121 B, 114 lines) | **Real.** 7 Moroccan institutions, e-mail validators via `planifyEmailError`/`planifyUniversityHint`/`planifyUniversityOptions`. |
 | `public/assets/js/planify.js` (96,412 B, 1,879 lines) | **Real.** UI wiring: dashboard metrics/agenda/notifications, kanban + list, calendar month/week, ICS import/export, booking, availability, settings, sounds, quiet hours, timer, zen, palette, shortcuts, intro. |
 | `public/assets/css/planify.css` (82,435 B, 1,660 lines) | **Real.** Design tokens, light/dark, accents, glass, print, responsive, reduced motion, all component styles. |
-| `public/login.php` / `public/register.php` / `public/dashboard.php` | **Real-ish.** Auth screens + redirect stub. Marked "Front-end prototype — no backend yet". SSO buttons are prototype stubs (jump to `#dashboard`). |
+| `public/login.html` / `public/register.html` / `public/dashboard.html` | **Real-ish.** Auth screens + redirect stub. Marked "Front-end prototype — no backend yet". SSO buttons are prototype stubs (jump to `#dashboard`). |
 | `public/manifest.json` | **Valid JSON** — re-verified with `node -e JSON.parse` (807 B, parses OK). An earlier display read was misleading; CI now guards JSON validity going forward. |
 | `media/` | **Real.** 10 gallery PNGs + teaser GIF/MP4/PNG. |
 | `package.json` | Real; declares `"license": "MIT"`, test scripts pointing at gitignored `tests/`. |
@@ -61,7 +61,7 @@ These sit next to live assets with confusingly similar names; keep or delete onl
 7. **Security headers / CSP:** none (static server only; no nginx conf in repo).
 8. **Offline-first / service worker:** no SW in repo.
 9. **E-mail, push, jobs, queue, Redis:** none.
-10. **FRONTEND.md staleness:** references `public/index.html`, `public/login.html`, `public/register.html`, `public/dashboard.html` and "fully static — no PHP is required"; the repo now has `.php` entry points (renamed via the `merge-clone.js` flow and committed). Line 39 exceeds the read tool's 2000-char display limit and should be re-read in chunks before relying on its content. *(Correction 2026-11-19: the manifest.json issue flagged in the first audit pass was a display artifact — file re-verified valid via node JSON.parse.)*
+10. **FRONTEND.md staleness:** references `public/index.html`, `public/login.html`, `public/register.html`, `public/dashboard.html` and "fully static — no PHP is required"; the repo previously had `.php` entry points and the frontend has now been converted to plain static `.html` files, so no PHP/XAMPP is required to run the frontend. Line 39 exceeds the read tool's 2000-char display limit and should be re-read in chunks before relying on its content. *(Correction 2026-11-19: the manifest.json issue flagged in the first audit pass was a display artifact — file re-verified valid via node JSON.parse.)*
 11. **README staleness:** project-structure block lists only three JS files under `assets/js` and omits the empty stubs; the "demo credentials" block exists only in the `java/` copy of the prototype, not in the clone.
 12. **Two divergent prototype copies** exist on the user's machine (`C:/Users/Hp/Desktop/java` and the cloned `C:/Users/Hp/Desktop/planify`) — merge scripts in `planify-verify/` exist but no canonical copy has been reconciled into the repo.
 
@@ -71,7 +71,7 @@ These sit next to live assets with confusingly similar names; keep or delete onl
 - Institution rules: `public/assets/js/universities.js`.
 - UI/data wiring: `public/assets/js/planify.js`.
 - Design tokens: `public/assets/css/planify.css`.
-- App shell: `public/index.php`.
+- App shell: `public/index.html`.
 - Docs: `README.md`, `FRONTEND.md`.
 
 ## 7. Feature surface at audit time (from code)

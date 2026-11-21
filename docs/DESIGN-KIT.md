@@ -4,7 +4,7 @@
 - **Sources of truth (code wins over the production brief on conflicts):**
   - `public/assets/css/planify.css` (1,660 lines, tokens + components)
   - `public/assets/js/planify.js`, `public/assets/js/planify-core.js`, `public/assets/js/universities.js`
-  - `public/index.php`, `public/login.php`, `public/register.php`
+  - `public/index.html`, `public/login.html`, `public/register.html`
   - `FRONTEND.md`, `README.md`
 - Conflicts between the production brief (§4) and the shipped tokens are recorded in `docs/DECISIONS.md`.
 

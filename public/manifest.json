@@ -3,7 +3,7 @@
   "short_name": "Planify",
   "description": "Planify keeps your assignments, appointments and availability in one calm workspace — tasks, calendar and booking in one place.",
   "id": "planify",
-  "start_url": "index.php",
+  "start_url": "index.html",
   "scope": ".",
   "display": "standalone",
   "orientation": "any",

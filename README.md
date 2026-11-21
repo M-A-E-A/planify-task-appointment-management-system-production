@@ -92,10 +92,12 @@ Plain HTML, CSS and JavaScript — no framework, no bundler, no dependencies at 
 ```bash
 git clone https://github.com/Gusnam/Planify-Task-Appointment-Management-System.git
 cd Planify-Task-Appointment-Management-System
-php -S localhost:8000 -t public
+npx serve public
+# or
+python -m http.server 8000 --directory public
 ```
 
-Open **http://localhost:8000/index.php** — the intro plays once, then the workspace. The pages are plain HTML; PHP is only the file server. Auth screens: `/login.php` (one field — e-mail, phone or username) and `/register.php` (username + confirm password); any valid-looking details sign you straight in.
+Open **http://localhost:8000/** — the intro plays once, then the workspace. The frontend is plain static HTML/CSS/JavaScript — no PHP and no XAMPP required. The PHP backend (JSON API + migrations) is only needed for the full stack, served via Docker (`docker compose up`). Auth screens: `/login.html` (one field — e-mail, phone or username) and `/register.html` (username + confirm password); any valid-looking details sign you straight in.
 
 ## Testing
 
@@ -108,10 +110,10 @@ Beyond automation, the UI passes a manual battery at 1440 / 820 / 390 px — int
 ```
 Planify/
 ├── public/
-│   ├── index.php              # intro + app shell (SVG sprite, hash-routed pages)
-│   ├── login.php              # sign in — one field: e-mail / phone / username + SSO
-│   ├── register.php           # sign up — first/last name, username, e-mail, confirm password + SSO
-│   ├── dashboard.php          # dashboard view
+│   ├── index.html              # intro + app shell (SVG sprite, hash-routed pages)
+│   ├── login.html              # sign in — one field: e-mail / phone / username + SSO
+│   ├── register.html           # sign up — first/last name, username, e-mail, confirm password + SSO
+│   ├── dashboard.html          # dashboard view
 │   ├── manifest.json · icons/ # PWA manifest + 192/512/maskable icons
 │   └── assets/
 │       ├── css/planify.css    # tokens, themes, glass, print

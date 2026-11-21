@@ -11,6 +11,10 @@ All notable changes to Planify are documented here.
 - `nginx/planify.conf` → static-first: `index index.html`, `try_files $uri $uri/ /index.html`, backend API via `location /api/`.
 - Docs updated (`README.md`, `FRONTEND.md`, `docs/AUDIT.md`, `docs/DESIGN-KIT.md`).
 
+### Added — API contract (2026-11-21)
+
+- Delivered: `docs/openapi.yaml` — OpenAPI 3.0.3 contract for the delivered JSON REST API: 27 operations across auth (`/auth/*`), tasks (`/tasks/*`), insights (`/insights/focus`), bookings (`/bookings/*`), availability (`/availability/*`), notifications (`/notifications/*`), admin (`/admin/*`), import (`/import/tasks`) and health (`/health/ping`); bearer session-token security, reusable response schemas (`Error`, `TokenResponse`, `Task`, `TaskListResponse`, `TaskCreateResponse`, `TaskUpdateResponse`, `TaskDeleteResponse`, `TaskBulkImportResponse`, `IcsResponse`, `FocusStatsResponse`, `BookingCreateResponse`, `BookingCancelResponse`, `SlotGenerationResponse`, `AdminStatsResponse`).
+
 ### Added — Phase 0 (2026-11-19)
 
 - `docs/AUDIT.md` — verified repository audit (real vs scaffolding vs dead vs broken).

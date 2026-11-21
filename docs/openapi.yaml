@@ -1,0 +1,1118 @@
+openapi: 3.0.3
+info:
+  title: Planify JSON API
+  version: 1.0.0
+  description: >-
+    JSON REST API for Planify (task & appointment management, multi-tenant).
+    The delivered dispatcher mounts every surface under the /api/v1 prefix with
+    the pattern POST|GET|PUT::<resource>::::<action>. Every business endpoint
+    resolves the caller from a session token and scopes reads/writes to that
+    user's tenant server-side. Auth token transport: JSON body field `token`
+    for POST/PUT, query string for GET.
+servers:
+  - url: /api/v1
+    description: Planify API (nginx location prefix; host varies by deployment)
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+    description: Session issue, rotate, revoke, current user
+  - name: Tasks
+    description: Task persistence, ranking inputs, ICS export, bulk import
+  - name: Insights
+    description: Focus statistics
+  - name: Bookings
+    description: Appointment booking, cancellation, slot generation
+  - name: Availability
+    description: Weekly availability rules and exceptions
+  - name: Notifications
+    description: Notification center, reminders
+  - name: Admin
+    description: Admin console aggregates, tenant branding, exports, deletion
+  - name: Health
+    description: Ops health
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque-session-token
+      description: >-
+        Session token issued by POST /auth/login or POST /auth/register. The
+        delivered dispatcher reads the token from the JSON body field `token`
+        (POST/PUT) or the query string (GET).
+  schemas:
+    Error:
+      type: object
+      required:
+        - status
+        - error
+      properties:
+        status:
+          type: string
+          enum:
+            - error
+          example: error
+        error:
+          type: string
+          example: Unauthorized.
+    TokenResponse:
+      type: object
+      required:
+        - status
+        - token
+        - userId
+      properties:
+        status:
+          type: string
+          example: ok
+        token:
+          type: string
+          description: Opaque session token issued for the user.
+        userId:
+          type: integer
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        notes:
+          type: string
+        status:
+          type: string
+          example: To do
+        priority:
+          type: string
+          example: Medium
+        due_at:
+          type: string
+          nullable: true
+        estimate_min:
+          type: integer
+        category:
+          type: string
+        repeat:
+          type: boolean
+        reason:
+          type: string
+        chip:
+          type: string
+    TaskListResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    TaskCreateResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        taskId:
+          type: integer
+    TaskUpdateResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        task:
+          $ref: '#/components/schemas/Task'
+    TaskDeleteResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        deleted:
+          type: boolean
+    TaskBulkImportResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        created:
+          type: integer
+        failed:
+          type: integer
+    IcsResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        ics:
+          type: string
+    FocusStatsResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        stats:
+          type: object
+        days:
+          type: integer
+    BookingCreateResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        bookingId:
+          type: integer
+    BookingCancelResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        cancelled:
+          type: boolean
+    SlotGenerationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        created:
+          type: integer
+    AdminStatsResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        stats:
+          type: object
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: authLogin
+      summary: Sign in with e-mail, phone or username
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identity, password]
+              properties:
+                identity:
+                  type: string
+                  description: E-mail, phone number or username.
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authenticated; session token issued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: Invalid credentials or account locked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: authRegister
+      summary: Create account and open session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_name, last_name, username, email, password, confirm_password]
+              properties:
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                username:
+                  type: string
+                email:
+                  type: string
+                phone:
+                  type: string
+                password:
+                  type: string
+                confirm_password:
+                  type: string
+      responses:
+        '201':
+          description: Account created; session token issued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '409':
+          description: Conflict (e.g. e-mail already registered).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: authLogout
+      summary: Revoke session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Session revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/me:
+    get:
+      tags: [Auth]
+      operationId: authMe
+      summary: Current user context
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+      responses:
+        '200':
+          description: Current user context.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /tasks/list:
+    get:
+      tags: [Tasks]
+      operationId: taskList
+      summary: Ranked task list for the caller
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+      responses:
+        '200':
+          description: Ranked task list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+        '401':
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /tasks/create:
+    post:
+      tags: [Tasks]
+      operationId: taskCreate
+      summary: Create task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, title]
+              properties:
+                token:
+                  type: string
+                title:
+                  type: string
+                notes:
+                  type: string
+                status:
+                  type: string
+                  example: To do
+                priority:
+                  type: string
+                  example: Medium
+                due_at:
+                  type: string
+                  nullable: true
+                estimate_min:
+                  type: integer
+                course_id:
+                  type: string
+                  nullable: true
+                project_id:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: Task created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskCreateResponse'
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /tasks/update:
+    post:
+      tags: [Tasks]
+      operationId: taskUpdate
+      summary: Update task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, task_id]
+              properties:
+                token:
+                  type: string
+                task_id:
+                  type: integer
+                status:
+                  type: string
+                title:
+                  type: string
+                notes:
+                  type: string
+                priority:
+                  type: string
+                due_at:
+                  type: string
+                  nullable: true
+                estimate_min:
+                  type: integer
+      responses:
+        '200':
+          description: Task updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskUpdateResponse'
+        '404':
+          description: Task not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /tasks/delete:
+    post:
+      tags: [Tasks]
+      operationId: taskDelete
+      summary: Delete task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, task_id]
+              properties:
+                token:
+                  type: string
+                task_id:
+                  type: integer
+      responses:
+        '200':
+          description: Task deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskDeleteResponse'
+        '404':
+          description: Task not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /tasks/ics:
+    get:
+      tags: [Tasks]
+      operationId: taskIcs
+      summary: Task deadline iCalendar export
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+      responses:
+        '200':
+          description: iCalendar document.
+          content:
+            text/calendar:
+              schema:
+                type: string
+        '401':
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /tasks/import:
+    post:
+      tags: [Tasks]
+      operationId: taskImport
+      summary: Bulk task import
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, rows]
+              properties:
+                token:
+                  type: string
+                rows:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '200':
+          description: Import result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskBulkImportResponse'
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /insights/focus:
+    get:
+      tags: [Insights]
+      operationId: focusStats
+      summary: Focus statistics
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 14
+          description: Window in days.
+      responses:
+        '200':
+          description: Focus statistics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FocusStatsResponse'
+        '401':
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /bookings/create:
+    post:
+      tags: [Bookings]
+      operationId: bookingCreate
+      summary: Create booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, teacher_user_id, slot_id]
+              properties:
+                token:
+                  type: string
+                teacher_user_id:
+                  type: integer
+                slot_id:
+                  type: integer
+                topic:
+                  type: string
+                notes:
+                  type: string
+      responses:
+        '200':
+          description: Booking created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingCreateResponse'
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /bookings/cancel:
+    post:
+      tags: [Bookings]
+      operationId: bookingCancel
+      summary: Cancel booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, booking_id]
+              properties:
+                token:
+                  type: string
+                booking_id:
+                  type: integer
+      responses:
+        '200':
+          description: Booking cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingCancelResponse'
+        '404':
+          description: Booking not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /bookings/slots:
+    post:
+      tags: [Bookings]
+      operationId: bookingSlots
+      summary: Generate availability slots
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, teacher_user_id, from, to]
+              properties:
+                token:
+                  type: string
+                teacher_user_id:
+                  type: integer
+                from:
+                  type: string
+                  description: Start date (YYYY-MM-DD).
+                to:
+                  type: string
+                  description: End date (YYYY-MM-DD); to >= from.
+      responses:
+        '200':
+          description: Slots generated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotGenerationResponse'
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /availability/list:
+    get:
+      tags: [Availability]
+      operationId: availabilityList
+      summary: List availability
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+        - name: teacher_user_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Teacher context.
+      responses:
+        '200':
+          description: Availability list.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /availability/set:
+    post:
+      tags: [Availability]
+      operationId: availabilitySet
+      summary: Set weekly availability rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, teacher_user_id, weekday, start_min, end_min]
+              properties:
+                token:
+                  type: string
+                teacher_user_id:
+                  type: integer
+                weekday:
+                  type: integer
+                start_min:
+                  type: integer
+                end_min:
+                  type: integer
+                name:
+                  type: string
+      responses:
+        '200':
+          description: Availability rule saved.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /availability/exception:
+    post:
+      tags: [Availability]
+      operationId: availabilityException
+      summary: Add availability exception
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, teacher_user_id, date, start_min, end_min]
+              properties:
+                token:
+                  type: string
+                teacher_user_id:
+                  type: integer
+                date:
+                  type: string
+                start_min:
+                  type: integer
+                end_min:
+                  type: integer
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Exception created.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /notifications/list:
+    get:
+      tags: [Notifications]
+      operationId: notificationList
+      summary: List notifications
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+      responses:
+        '200':
+          description: Notification list.
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /notifications/read:
+    post:
+      tags: [Notifications]
+      operationId: notificationRead
+      summary: Mark notification read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, notification_id]
+              properties:
+                token:
+                  type: string
+                notification_id:
+                  type: integer
+      responses:
+        '200':
+          description: Notification marked read.
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Notification not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /notifications/read_all:
+    post:
+      tags: [Notifications]
+      operationId: notificationReadAll
+      summary: Mark all notifications read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: All notifications marked read.
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /notifications/remind:
+    post:
+      tags: [Notifications]
+      operationId: notificationRemind
+      summary: Run reminder scan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Reminder scan executed.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/stats:
+    get:
+      tags: [Admin]
+      operationId: adminStats
+      summary: Per-tenant engagement stats
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+        - name: tenant_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Tenant context.
+      responses:
+        '200':
+          description: Per-tenant stats.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStatsResponse'
+        '403':
+          description: Admin role required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/tenant:
+    get:
+      tags: [Admin]
+      operationId: adminTenant
+      summary: Tenant detail (branding, limits)
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+        - name: tenant_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Tenant context.
+      responses:
+        '200':
+          description: Tenant detail.
+          content:
+            application/json:
+              schema:
+                type: object
+        '403':
+          description: Admin role required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Admin]
+      operationId: adminTenantUpdate
+      summary: Update tenant branding/limits/custom domain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, tenant_id]
+              properties:
+                token:
+                  type: string
+                tenant_id:
+                  type: integer
+                branding:
+                  type: object
+                limits:
+                  type: object
+                custom_domain:
+                  type: string
+      responses:
+        '200':
+          description: Tenant updated.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/analytics:
+    get:
+      tags: [Admin]
+      operationId: adminAnalytics
+      summary: Cross-tenant analytics
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+        - name: tenant_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Tenant context.
+      responses:
+        '200':
+          description: Analytics aggregate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStatsResponse'
+        '403':
+          description: Admin role required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/exports:
+    get:
+      tags: [Admin]
+      operationId: adminExports
+      summary: List data export jobs
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Session token.
+        - name: tenant_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Tenant context.
+      responses:
+        '200':
+          description: Export job list.
+          content:
+            application/json:
+              schema:
+                type: object
+        '403':
+          description: Admin role required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags: [Admin]
+      operationId: adminExportCreate
+      summary: Create data export job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, tenant_id]
+              properties:
+                token:
+                  type: string
+                tenant_id:
+                  type: integer
+                format:
+                  type: string
+                  enum: [json, csv]
+                  default: json
+                requested_by:
+                  type: integer
+      responses:
+        '201':
+          description: Export job queued.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/deletion:
+    post:
+      tags: [Admin]
+      operationId: adminDeletion
+      summary: Create tenant data deletion request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, tenant_id]
+              properties:
+                token:
+                  type: string
+                tenant_id:
+                  type: integer
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Deletion request accepted.
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /health/ping:
+    get:
+      tags: [Health]
+      operationId: healthPing
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Service healthy.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  env:
+                    type: string
+                    example: production

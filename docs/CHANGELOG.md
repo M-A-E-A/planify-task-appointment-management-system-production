@@ -4,7 +4,13 @@ All notable changes to Tempo are documented here.
 
 ## [Unreleased]
 
-### Changed — Full identity rebrand to "Tempo" + indigo action colour (2026-11-22)
+### Changed - Motion (motion.dev) entrance redesign (2026-11-22)
+
+- Delivered: landing page hero entrance choreography via `motion` (motion.dev v14, loaded from `https://unpkg.com/motion@14.14.0/dist/es/index.mjs` module script, exposed as `window.__tempoMotion = { animate, scroll, stagger }`).
+- Delivered: hero staggered fade-in (`motionHeroIn` in `initIntro`, `public/assets/js/tempo.js`) - hero children rise/scale in with eased stagger, `prefers-reduced-motion` respected, graceful fallback when Motion is unavailable.
+- Delivered: auth pages (`public/login.html`, `public/register.html`) card entrance choreography - eyebrow, title, lead, form and switch fade in sequentially (0.7s ease-out, stagger 0.12s + i*0.08), same reduced-motion/fallback guards.
+
+### Changed - Full identity rebrand to "Tempo" + indigo action colour (2026-11-22)
 
 - Product renamed **Planify → Tempo** across the whole surface: app name + tagline (EN/FR), page titles (`Sign in — Tempo`, `Create account — Tempo`, `Dashboard — Tempo`, `Tempo — Productivity & Scheduling`), auth copy, brand mark (`tempo`), `public/manifest.json` (`Tempo`, id `tempo`), `package.json` (`tempo`, full-stack description), PWA `start_url`, guest demo identity (`Tempo <n>`), ICS producer (`PRODID:-//Tempo//Full-stack product//EN`), calendar export name (`tempo-calendar.ics`), booking link domain (`tempo.ma`), OpenAPI title (`Tempo JSON API`).
 - Design accent retuned: action colour green `#1F6F50` → indigo `#4338CA` (dark mode `#818CF8`); action token family renamed `--green*` → `--indigo*` (`--indigo`, `--indigo-d`, `--indigo-2`); accent choice key `green` → `indigo` (light + dark swatch rows, persisted defaults, `data-accent` values).

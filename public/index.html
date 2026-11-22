@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Planify — tasks, appointments and availability in one place">
-  <title>Planify — Productivity & Scheduling</title>
+  <meta name="description" content="Tempo — tasks, appointments and availability in one place">
+  <title>Tempo — Productivity & Scheduling</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231C1A15'/%3E%3Crect x='8' y='16' width='4' height='8' fill='%23A9D9C1'/%3E%3Crect x='14' y='9' width='4' height='15' fill='%23A9D9C1'/%3E%3Crect x='20' y='13' width='4' height='11' fill='%23A9D9C1'/%3E%3C/svg%3E">
   <meta name="theme-color" content="#F4F0E7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171510" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
-  <link rel="stylesheet" href="assets/css/planify.css">
+  <link rel="stylesheet" href="assets/css/tempo.css">
   <script>
   /* apply saved appearance before first paint — avoids a light-theme flash */
   (function(){try{
     var d=document.documentElement;
-    var t=localStorage.getItem('planify.theme')||'light';
+    var t=localStorage.getItem('tempo.theme')||'light';
     d.dataset.theme=t==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;
     /* per-mode accent palette: light and dark each keep their own saved choice */
-    d.dataset.accent=localStorage.getItem('planify.accent.'+(d.dataset.theme==='dark'?'dark':'light'))||localStorage.getItem('planify.accent')||'green';
-    d.dataset.density=localStorage.getItem('planify.density')||'comfortable';
-    d.dataset.textsize=localStorage.getItem('planify.textsize')||'default';
+    d.dataset.accent=localStorage.getItem('tempo.accent.'+(d.dataset.theme==='dark'?'dark':'light'))||localStorage.getItem('tempo.accent')||'indigo';
+    d.dataset.density=localStorage.getItem('tempo.density')||'comfortable';
+    d.dataset.textsize=localStorage.getItem('tempo.textsize')||'default';
   }catch(e){}})();
   </script>
   <script src="assets/js/universities.js" defer></script>
   <script src="assets/js/i18n.js" defer></script>
-  <script src="assets/js/planify-core.js" defer></script>
-  <script src="assets/js/planify.js" defer></script>
+  <script src="assets/js/tempo-core.js" defer></script>
+  <script src="assets/js/tempo.js" defer></script>
 </head>
 <body class="intro-active">
   <noscript><style>#intro{display:none!important}body.intro-active{overflow:auto}</style></noscript>
@@ -72,13 +72,13 @@
 
 
   <!-- ===== INTRO / LANDING (first page, scroll-animated) ===== -->
-  <div class="intro" id="intro" aria-label="Planify introduction">
+  <div class="intro" id="intro" aria-label="Tempo introduction">
     <div class="intro-progress" aria-hidden="true"><i id="intro-progress"></i></div>
 
     <header class="intro-nav">
-      <a class="brand" href="#intro-top" aria-label="Planify home">
+      <a class="brand" href="#intro-top" aria-label="Tempo home">
         <span class="brand-mark"><i></i><i></i><i></i></span>
-        <strong>planify</strong>
+        <strong>tempo</strong>
       </a>
       <nav class="intro-links" aria-label="Introduction navigation">
         <a href="#intro-features">Features</a>
@@ -91,13 +91,13 @@
     <section class="intro-hero" id="intro-top">
       <span class="kicker reveal">Tasks · Calendar · Booking in one place</span>
       <h1 class="reveal" style="--d:.08s">Plan your day.<br><em>Own your time.</em></h1>
-      <p class="reveal" style="--d:.16s">Planify keeps your assignments, appointments and availability in one calm workspace — built for students and service providers who juggle everything at once.</p>
+      <p class="reveal" style="--d:.16s">Tempo keeps your assignments, appointments and availability in one calm workspace — built for students and service providers who juggle everything at once.</p>
       <div class="intro-cta reveal" style="--d:.24s">
-        <button class="primary-button lg" data-enter-app>Open Planify <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+        <button class="primary-button lg" data-enter-app>Open Tempo <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
         <a class="secondary-button lg" href="#intro-features">See how it works</a>
       </div>
       <div class="dateline reveal" style="--d:.32s" aria-hidden="true">
-        <span>Est. 2026</span><span>6 connected screens</span><span>Front-end prototype</span><span>Built for focus</span>
+        <span>Est. 2026</span><span>6 connected screens</span><span>Full-stack demo</span><span>Built for focus</span>
       </div>
       <div class="scroll-cue reveal" style="--d:.4s"><span class="mouse"><i></i></span><small>Scroll to explore</small></div>
     </section>
@@ -129,8 +129,8 @@
       <h2 class="reveal" style="--d:.08s">Designed to feel effortless</h2>
       <div class="preview-stage">
         <div class="preview-window reveal" data-tilt style="--d:.16s">
-          <div class="pw-top"><i></i><i></i><i></i><span>planify — live dashboard</span></div>
-          <iframe class="preview-frame" src="index.html#dashboard" title="Interactive Planify dashboard prototype" loading="lazy"></iframe>
+          <div class="pw-top"><i></i><i></i><i></i><span>tempo — live dashboard</span></div>
+          <iframe class="preview-frame" src="index.html#dashboard" title="Interactive Tempo dashboard prototype" loading="lazy"></iframe>
         </div>
       </div>
     </section>
@@ -145,19 +145,19 @@
       <h2 class="reveal">Everything in one place.<br><em>Ready when you are.</em></h2>
       <p class="reveal" style="--d:.08s">Step into the workspace and pick up exactly where your day left off.</p>
       <div class="intro-cta reveal" style="--d:.16s">
-        <button class="primary-button lg" data-enter-app>Enter Planify <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+        <button class="primary-button lg" data-enter-app>Enter Tempo <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
         <a class="secondary-button lg" href="register.html">Create an account</a>
       </div>
     </section>
 
-    <footer class="intro-footer"><span>© 2026 Planify</span><span>Tasks · Appointments · Availability</span></footer>
+    <footer class="intro-footer"><span>© 2026 Tempo</span><span>Tasks · Appointments · Availability</span></footer>
   </div>
 
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#dashboard" aria-label="Planify home">
+      <a class="brand" href="#dashboard" aria-label="Tempo home">
         <span class="brand-mark"><i></i><i></i><i></i></span>
-        <strong>planify</strong>
+        <strong>tempo</strong>
       </a>
 
       <nav aria-label="Main navigation">
@@ -183,7 +183,7 @@
 
       <div class="user-mini">
         <div class="avatar avatar-purple">P</div>
-        <div><strong>Planifier</strong><small>Student · Provider</small></div>
+        <div><strong>Tempo</strong><small>Student · Provider</small></div>
         <button aria-label="More options"><svg class="ico" aria-hidden="true"><use href="#i-dots"/></svg></button>
       </div>
     </aside>
@@ -213,7 +213,7 @@
       <!-- DASHBOARD -->
       <section class="page active" id="page-dashboard" data-title="Dashboard">
         <div class="page-heading split">
-          <div><p class="eyebrow" id="dashboard-date">Today</p><h1 id="dashboard-greeting">Good day, Planifier</h1><p>Here’s what needs your attention today.</p></div>
+          <div><p class="eyebrow" id="dashboard-date">Today</p><h1 id="dashboard-greeting">Good day, Tempo</h1><p>Here’s what needs your attention today.</p></div>
           <div class="heading-actions"><button class="secondary-button" data-page-link="calendar">View calendar</button><button class="primary-button" data-action="new-task"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Add task</button></div>
         </div>
 
@@ -327,7 +327,7 @@
         <div class="page-heading split"><div><p class="eyebrow">Provider workspace</p><h1>My Availability</h1><p>Publish times when other users can book an appointment with you.</p></div><button class="primary-button" data-action="new-slot"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Add time slot</button></div>
         <div class="availability-layout">
           <article class="panel weekly-availability"><div class="panel-head"><div><p class="eyebrow">Recurring schedule</p><h2>Weekly hours</h2></div><label class="switch-row"><input type="checkbox" checked><span></span>Active</label></div><div id="availability-days"></div></article>
-          <aside><article class="panel share-card"><div class="share-icon"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></div><p class="eyebrow">Public booking page</p><h3>planify.ma/abderrahmane</h3><p>Share this link so people can book a meeting with you.</p><button class="secondary-button full" id="copy-link">Copy link</button></article><article class="panel booking-stats"><p class="eyebrow">This month</p><div><strong>8</strong><span>Bookings received</span></div><div><strong>12.5h</strong><span>Time scheduled</span></div><div><strong>2</strong><span>Slots remaining</span></div></article></aside>
+          <aside><article class="panel share-card"><div class="share-icon"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></div><p class="eyebrow">Public booking page</p><h3>tempo.ma/abderrahmane</h3><p>Share this link so people can book a meeting with you.</p><button class="secondary-button full" id="copy-link">Copy link</button></article><article class="panel booking-stats"><p class="eyebrow">This month</p><div><strong>8</strong><span>Bookings received</span></div><div><strong>12.5h</strong><span>Time scheduled</span></div><div><strong>2</strong><span>Slots remaining</span></div></article></aside>
         </div>
       </section>
 
@@ -337,13 +337,13 @@
         <div class="settings-layout">
           <nav class="settings-nav"><button class="active" data-settings-tab="profile">Profile</button><button data-settings-tab="appearance">Appearance</button><button data-settings-tab="sounds">Sounds</button><button data-settings-tab="notifications">Notifications</button><button data-settings-tab="booking-prefs">Booking preferences</button><button data-settings-tab="security">Security</button></nav>
           <div class="settings-panels">
-            <form class="panel settings-form" id="settings-form" data-settings-panel="profile"><div class="profile-photo"><div class="avatar avatar-purple large" id="profile-avatar">P</div><div><strong>Profile photo</strong><p>JPG or PNG, maximum 2 MB.</p><input type="file" id="photo-input" accept="image/png,image/jpeg" hidden><button type="button" class="secondary-button" id="change-photo">Change photo</button></div></div><div class="form-grid"><label>First name<input name="firstname" value="Planifier" required autocomplete="given-name"></label><label>Last name<input name="lastname" value="1234" required autocomplete="family-name"></label><label>University<select name="university" id="profile-university"></select></label><label>Email address<input name="email" type="email" value="Planifier.Guest@emsi-edu.ma" required autocomplete="email" aria-describedby="profile-email-hint"><small class="field-hint" id="profile-email-hint">Format: Prenom.Nom@emsi-edu.ma</small></label><label>Role<select name="role"><option>Student & Service provider</option><option>Student</option><option>Service provider</option></select></label><label>Timezone<select name="timezone"><option>Africa/Casablanca (GMT+1)</option></select></label><label class="full-field">Bio<textarea name="bio" rows="4">3IIR student at EMSI. Available for PHP and Unix study sessions.</textarea></label></div><div class="form-actions"><button type="button" class="secondary-button" id="settings-cancel">Cancel</button><button class="primary-button">Save changes</button></div></form>
+            <form class="panel settings-form" id="settings-form" data-settings-panel="profile"><div class="profile-photo"><div class="avatar avatar-purple large" id="profile-avatar">P</div><div><strong>Profile photo</strong><p>JPG or PNG, maximum 2 MB.</p><input type="file" id="photo-input" accept="image/png,image/jpeg" hidden><button type="button" class="secondary-button" id="change-photo">Change photo</button></div></div><div class="form-grid"><label>First name<input name="firstname" value="Tempo" required autocomplete="given-name"></label><label>Last name<input name="lastname" value="1234" required autocomplete="family-name"></label><label>University<select name="university" id="profile-university"></select></label><label>Email address<input name="email" type="email" value="Tempo.Guest@emsi-edu.ma" required autocomplete="email" aria-describedby="profile-email-hint"><small class="field-hint" id="profile-email-hint">Format: Prenom.Nom@emsi-edu.ma</small></label><label>Role<select name="role"><option>Student & Service provider</option><option>Student</option><option>Service provider</option></select></label><label>Timezone<select name="timezone"><option>Africa/Casablanca (GMT+1)</option></select></label><label class="full-field">Bio<textarea name="bio" rows="4">3IIR student at EMSI. Available for PHP and Unix study sessions.</textarea></label></div><div class="form-actions"><button type="button" class="secondary-button" id="settings-cancel">Cancel</button><button class="primary-button">Save changes</button></div></form>
 
-            <section class="panel settings-panel" data-settings-panel="appearance" hidden><div class="panel-head"><div><p class="eyebrow">Make it yours</p><h2>Appearance</h2></div></div><div class="appearance-list"><div class="appearance-row"><div><strong>Theme</strong><p>Light, dark, or follow your system setting.</p></div><div class="segmented" id="theme-segment" role="group" aria-label="Theme"><button data-theme-choice="light" class="active">Light</button><button data-theme-choice="dark">Dark</button><button data-theme-choice="system">System</button></div></div><div class="appearance-row"><div><strong>Accent — light mode</strong><p>The paper palette, used for actions, links and focus rings in light mode.</p></div><div class="swatch-row" id="accent-swatches" role="group" aria-label="Light mode accent colour"><button class="swatch active" data-accent-choice="green" style="--sw:#1F6F50" aria-label="Forest"></button><button class="swatch" data-accent-choice="blue" style="--sw:#2B5F9E" aria-label="Ocean"></button><button class="swatch" data-accent-choice="violet" style="--sw:#6C5CE7" aria-label="Violet"></button><button class="swatch" data-accent-choice="rose" style="--sw:#B8455F" aria-label="Rose"></button><button class="swatch" data-accent-choice="amber" style="--sw:#96680F" aria-label="Amber"></button></div></div><div class="appearance-row"><div><strong>Accent — dark mode</strong><p>A separate night palette for dark surfaces — each colour is tuned to read on night paper.</p></div><div class="swatch-row" id="accent-swatches-dark" role="group" aria-label="Dark mode accent colour"><button class="swatch active" data-accent-dark-choice="green" style="--sw:#70A38F" aria-label="Forest"></button><button class="swatch" data-accent-dark-choice="blue" style="--sw:#83ADE3" aria-label="Ocean"></button><button class="swatch" data-accent-dark-choice="violet" style="--sw:#B5A0F9" aria-label="Violet"></button><button class="swatch" data-accent-dark-choice="rose" style="--sw:#EB95A9" aria-label="Rose"></button><button class="swatch" data-accent-dark-choice="amber" style="--sw:#DCB46F" aria-label="Amber"></button></div></div><div class="appearance-row"><div><strong>Density</strong><p>Comfortable spacing, or a tighter fit for big lists.</p></div><div class="segmented" id="density-segment" role="group" aria-label="Density"><button data-density-choice="comfortable" class="active">Comfortable</button><button data-density-choice="compact">Compact</button></div></div><div class="appearance-row"><div><strong>Text size</strong><p>Scale the interface text up or down.</p></div><div class="segmented" id="textsize-segment" role="group" aria-label="Text size"><button data-textsize-choice="default" class="active">Default</button><button data-textsize-choice="large">Large</button></div></div></div></section>
+            <section class="panel settings-panel" data-settings-panel="appearance" hidden><div class="panel-head"><div><p class="eyebrow">Make it yours</p><h2>Appearance</h2></div></div><div class="appearance-list"><div class="appearance-row"><div><strong>Theme</strong><p>Light, dark, or follow your system setting.</p></div><div class="segmented" id="theme-segment" role="group" aria-label="Theme"><button data-theme-choice="light" class="active">Light</button><button data-theme-choice="dark">Dark</button><button data-theme-choice="system">System</button></div></div><div class="appearance-row"><div><strong>Accent — light mode</strong><p>The paper palette, used for actions, links and focus rings in light mode.</p></div><div class="swatch-row" id="accent-swatches" role="group" aria-label="Light mode accent colour"><button class="swatch active" data-accent-choice="indigo" style="--sw:#4338CA" aria-label="Indigo"></button><button class="swatch" data-accent-choice="blue" style="--sw:#2B5F9E" aria-label="Ocean"></button><button class="swatch" data-accent-choice="violet" style="--sw:#6C5CE7" aria-label="Violet"></button><button class="swatch" data-accent-choice="rose" style="--sw:#B8455F" aria-label="Rose"></button><button class="swatch" data-accent-choice="amber" style="--sw:#96680F" aria-label="Amber"></button></div></div><div class="appearance-row"><div><strong>Accent — dark mode</strong><p>A separate night palette for dark surfaces — each colour is tuned to read on night paper.</p></div><div class="swatch-row" id="accent-swatches-dark" role="group" aria-label="Dark mode accent colour"><button class="swatch active" data-accent-dark-choice="indigo" style="--sw:#818CF8" aria-label="Indigo"></button><button class="swatch" data-accent-dark-choice="blue" style="--sw:#83ADE3" aria-label="Ocean"></button><button class="swatch" data-accent-dark-choice="violet" style="--sw:#B5A0F9" aria-label="Violet"></button><button class="swatch" data-accent-dark-choice="rose" style="--sw:#EB95A9" aria-label="Rose"></button><button class="swatch" data-accent-dark-choice="amber" style="--sw:#DCB46F" aria-label="Amber"></button></div></div><div class="appearance-row"><div><strong>Density</strong><p>Comfortable spacing, or a tighter fit for big lists.</p></div><div class="segmented" id="density-segment" role="group" aria-label="Density"><button data-density-choice="comfortable" class="active">Comfortable</button><button data-density-choice="compact">Compact</button></div></div><div class="appearance-row"><div><strong>Text size</strong><p>Scale the interface text up or down.</p></div><div class="segmented" id="textsize-segment" role="group" aria-label="Text size"><button data-textsize-choice="default" class="active">Default</button><button data-textsize-choice="large">Large</button></div></div></div></section>
 
             <section class="panel settings-panel" data-settings-panel="sounds" hidden><div class="panel-head"><div><p class="eyebrow">Cues</p><h2>Sounds</h2></div><button type="button" class="secondary-button" id="sound-preview"><svg class="ico" aria-hidden="true"><use href="#i-volume"/></svg> Preview</button></div><div class="segmented sound-target" id="sound-target" role="group" aria-label="Which event"><button class="active" data-sound-target="timer" aria-pressed="true">Timer finished</button><button data-sound-target="task" aria-pressed="false">Task completed</button></div><p class="sound-note">Pick the chime for each event — the grid below edits whichever one is selected. Every cue is synthesised in your browser: nothing to download, works offline.</p><div class="sound-controls"><label class="switch-row sound-enable"><input type="checkbox" id="sound-enabled" checked><span></span>Play a sound when a session finishes</label><div class="volume-control"><svg class="ico" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" id="sound-volume" min="0" max="100" step="5" value="70" aria-label="Sound volume"><span class="volume-value" id="sound-volume-value">70%</span></div></div><div class="quiet-row"><label class="switch-row quiet-enable"><input type="checkbox" id="quiet-enabled"><span></span>Quiet hours</label><div class="quiet-times"><input type="time" id="quiet-start" value="22:00" aria-label="Quiet hours start"><span>to</span><input type="time" id="quiet-end" value="07:00" aria-label="Quiet hours end"></div><small id="quiet-hint">No sounds between these times.</small></div><div class="sound-grid" id="sound-grid"></div></section>
 
-            <section class="panel settings-panel" data-settings-panel="notifications" hidden><div class="panel-head"><div><p class="eyebrow">Stay in the loop</p><h2>Notifications</h2></div></div><div class="notif-list"><label class="notif-row"><div><strong>Booking requests</strong><p>Email me when someone books one of my slots.</p></div><span class="switch-row"><input type="checkbox" checked><span></span></span></label><label class="notif-row"><div><strong>Appointment reminders</strong><p>Send a reminder 30 minutes before each meeting.</p></div><span class="switch-row"><input type="checkbox" checked><span></span></span></label><label class="notif-row"><div><strong>Task deadlines</strong><p>Alert me 24 hours before a task is due.</p></div><span class="switch-row"><input type="checkbox" checked><span></span></span></label><label class="notif-row"><div><strong>Weekly summary</strong><p>A Monday morning recap of tasks and bookings.</p></div><span class="switch-row"><input type="checkbox"><span></span></span></label><label class="notif-row"><div><strong>Product news</strong><p>Occasional updates about what is new in Planify.</p></div><span class="switch-row"><input type="checkbox"><span></span></span></label></div></section>
+            <section class="panel settings-panel" data-settings-panel="notifications" hidden><div class="panel-head"><div><p class="eyebrow">Stay in the loop</p><h2>Notifications</h2></div></div><div class="notif-list"><label class="notif-row"><div><strong>Booking requests</strong><p>Email me when someone books one of my slots.</p></div><span class="switch-row"><input type="checkbox" checked><span></span></span></label><label class="notif-row"><div><strong>Appointment reminders</strong><p>Send a reminder 30 minutes before each meeting.</p></div><span class="switch-row"><input type="checkbox" checked><span></span></span></label><label class="notif-row"><div><strong>Task deadlines</strong><p>Alert me 24 hours before a task is due.</p></div><span class="switch-row"><input type="checkbox" checked><span></span></span></label><label class="notif-row"><div><strong>Weekly summary</strong><p>A Monday morning recap of tasks and bookings.</p></div><span class="switch-row"><input type="checkbox"><span></span></span></label><label class="notif-row"><div><strong>Product news</strong><p>Occasional updates about what is new in Tempo.</p></div><span class="switch-row"><input type="checkbox"><span></span></span></label></div></section>
 
             <form class="panel settings-form" data-settings-panel="booking-prefs" id="booking-prefs-form" hidden><div class="panel-head"><div><p class="eyebrow">How people book you</p><h2>Booking preferences</h2></div></div><div class="form-grid"><label>Slot duration<select name="duration"><option>30 minutes</option><option selected>45 minutes</option><option>60 minutes</option></select></label><label>Minimum notice<select name="notice"><option>2 hours</option><option>12 hours</option><option selected>24 hours</option><option>48 hours</option></select></label><label>Booking mode<select name="mode"><option selected>Auto-confirm bookings</option><option>Approve each request</option></select></label><label>Default meeting place<select name="place"><option selected>Google Meet</option><option>On campus</option><option>Phone call</option></select></label><label class="full-field">Booking page note<input name="note" value="Keep it short — I reply between classes."></label></div><div class="form-actions"><button type="button" class="secondary-button" data-settings-reset="booking-prefs">Cancel</button><button class="primary-button">Save preferences</button></div></form>
 

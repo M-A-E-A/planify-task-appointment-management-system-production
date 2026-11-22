@@ -1,7 +1,7 @@
-# PLANIFY — Database Design (v0, greenfield target)
+# TEMPO — Database Design (v0, greenfield target)
 
 - **Author:** [DEV] · **Status:** target design for Phase 1 · **Date:** 2026-11-19
-- **Baseline:** prototype entity names in `public/assets/js/planify.js` (tasks, providers, availability, meetings) — backend layer is still empty scaffolding (`models/`).
+- **Baseline:** prototype entity names in `public/assets/js/tempo.js` (tasks, providers, availability, meetings) — backend layer is still empty scaffolding (`models/`).
 
 ## 1. Design principles (per production brief §6)
 

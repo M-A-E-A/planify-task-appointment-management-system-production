@@ -1,8 +1,8 @@
 {
-  "name": "Planify — Productivity & Scheduling",
-  "short_name": "Planify",
-  "description": "Planify keeps your assignments, appointments and availability in one calm workspace — tasks, calendar and booking in one place.",
-  "id": "planify",
+  "name": "Tempo",
+  "short_name": "Tempo",
+  "description": "Tempo keeps your assignments, appointments and availability in one calm workspace — tasks, calendar and booking in one place.",
+  "id": "tempo",
   "start_url": "index.html",
   "scope": ".",
   "display": "standalone",

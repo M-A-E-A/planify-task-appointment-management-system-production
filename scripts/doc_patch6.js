@@ -12,7 +12,7 @@ if (!s.includes(chainOld)) {
 } else {
   s = s.replace(chainOld, chainNew);
   const bulletOld = '- Delivered: Phase 4 slice 12 - export/deletion (GDPR): migrations `20261119_0305_governance.sql` + `_down.sql` (`data_exports`, `deletion_requests`); `controllers/AdminController.php` gained `admin_exports`, `admin_export_create`, `admin_deletion_create` (admin-gated, tenant-scoped); `api/v1/index.php` dispatcher gained `GET/POST /api/v1/admin/exports`, `POST /api/v1/admin/deletion`.';
-  const bulletNew = bulletOld + '\n- Delivered: Phase 4 slice 13 - API hardening: security headers added to `planify_api_json` in `api/v1/index.php` (X-Content-Type-Options, X-Frame-Options: DENY, Referrer-Policy, Cache-Control: no-store, private).';
+  const bulletNew = bulletOld + '\n- Delivered: Phase 4 slice 13 - API hardening: security headers added to `tempo_api_json` in `api/v1/index.php` (X-Content-Type-Options, X-Frame-Options: DENY, Referrer-Policy, Cache-Control: no-store, private).';
   if (!s.includes(bulletOld)) {
     console.log('BULLET_OLD_NOT_FOUND');
   } else {

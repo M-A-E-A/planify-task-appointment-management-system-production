@@ -1,6 +1,6 @@
-# PLANIFY — Handover (Phase 5, slices 3–6)
+# TEMPO — Handover (Phase 5, slices 3–6)
 
-- **Status:** living document — **delivered** (Phase 5 slices 3–6: sales package, handover closure, final handover acceptance prep, restore drill sign-off prep); delivered repo state also includes the Phase 4 chain through slice 15 and the frontend static-HTML conversion (no PHP/XAMPP required for the app).
+- **Status:** living document — **delivered** (Phase 5 slices 3–6: sales package, handover closure, final handover acceptance prep, restore drill sign-off prep); delivered repo state also includes the Phase 4 chain through slice 15 and the frontend static-HTML conversion (no PHP/XAMPP required for the app). Rebranded to **Tempo** (2026-11-22) — name, indigo action colour, full-stack positioning, renamed frontend assets/identifiers.
 
 ## 1. What is delivered (this repo state)
 

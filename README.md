@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="./public/assets/icons/icon-192.png" width="72" alt="Planify icon">
-  <h1>Planify</h1>
+  <img src="./public/assets/icons/icon-192.png" width="72" alt="Tempo icon">
+  <h1>Tempo</h1>
   <p><strong>Task &amp; Appointment Management System</strong></p>
   <p>Paper-warm, keyboard-first workspace for tasks, appointments, calendars and deep focus.<br/>
   A dependency-free front-end prototype — real interactions, real data flow, no frameworks.</p>
@@ -12,18 +12,18 @@
 <br/>
 
 <p align="center">
-  <a href="./media/planify-teaser-horizontal-silent.mp4">
-    <img src="./media/planify-teaser.gif" alt="Planify teaser — a caret types the day out loud: tasks, meetings and focus, one line at a time" width="640">
+  <a href="./media/tempo-teaser-horizontal-silent.mp4">
+    <img src="./media/tempo-teaser.gif" alt="Tempo teaser — a caret types the day out loud: tasks, meetings and focus, one line at a time" width="640">
   </a>
 </p>
 <p align="center">
   <sub>Teaser — silent 33 s loop · click it for the full-size player</sub>
 </p>
 <p align="center">
-  <a href="./media/planify-teaser-vertical.mp4"><strong>▶ Vertical cut (MP4 · 33 s · 9:16 · 1080×1920)</strong></a>
+  <a href="./media/tempo-teaser-vertical.mp4"><strong>▶ Vertical cut (MP4 · 33 s · 9:16 · 1080×1920)</strong></a>
 </p>
 
-Planify is a study-planner for students: track assignments on a kanban board, keep a month/week calendar of deadlines and meetings, book time with teachers, and watch where your focus actually goes. Everything below runs in the browser with zero build steps — open it and it works.
+Tempo is a study-planner for students: track assignments on a kanban board, keep a month/week calendar of deadlines and meetings, book time with teachers, and watch where your focus actually goes. Everything below runs in the browser with zero build steps — open it and it works.
 
 ## Highlights
 
@@ -34,7 +34,7 @@ Planify is a study-planner for students: track assignments on a kanban board, ke
 - **Reminders & sound** — Web Notifications for deadlines and meetings (once per event), configurable cue sounds, a sound *target* (timer vs. task events) and optional quiet hours.
 - **Real authentication screens** — sign-up with **first name + last name**, a username and confirm password, sign-in through a single field that accepts **e-mail, phone or username**, plus Outlook/Gmail SSO. University sign-up still validates the address against the student format of **7 Moroccan institutions** (EMSI, UM5, UCA, UAE, USMBA, H2C, UIT), and the phone number moved to **Settings → Security**, where it works as a second-factor verification tool.
 - **Keyboard-first** — `⌘K` command palette over pages, tasks and actions, a `?` help sheet, and `G`-chords to jump anywhere.
-- **A demo that ships no personal data** — boot as a generated guest, `Planifier 5426`, persisted locally across the greeting, sidebar and profile.
+- **A demo that ships no personal data** — boot as a generated guest, `Tempo 5426`, persisted locally across the greeting, sidebar and profile.
 
 ## A look inside
 
@@ -72,7 +72,7 @@ Planify is a study-planner for students: track assignments on a kanban board, ke
 
 - **Paper, not pixels** — warm paper `#F4F0E7`, card `#FFFDF7`, ink `#1C1A15`, hairline rule `#E0D9C9`. Flat material everywhere, except the documented exception: buttons, chips and segmented controls use **iOS-26-style liquid glass** (pill radii, translucent gradients, backdrop blur, inset rims).
 - **Type** — Fraunces (display serif) for headings and figures, Archivo for UI text, tabular numerals for all data.
-- **Theming** — light / dark / system, **five accents** (green, blue, violet, rose, amber) with independent day and night palettes, plus density and text-size controls. Every derived shade re-computes from a handful of literal bases with `color-mix()`, so one variable flips the whole product.
+- **Theming** — light / dark / system, **five accents** (indigo, blue, violet, rose, amber) with independent day and night palettes, plus density and text-size controls. Every derived shade re-computes from a handful of literal bases with `color-mix()`, so one variable flips the whole product.
 - **Icons** — a single inline SVG sprite (`<use href="#i-…">`); no icon fonts, no unicode glyphs.
 - **Responsive** — verified at 1440 / 820 / 390 px: drawer navigation, scrollable week grid, overlays that fit the viewport.
 - **Extras** — print stylesheet, PWA manifest with real icon assets, reduced-motion support, axe-clean surfaces.
@@ -81,17 +81,17 @@ Planify is a study-planner for students: track assignments on a kanban board, ke
 
 Plain HTML, CSS and JavaScript — no framework, no bundler, no dependencies at runtime.
 
-- `planify-core.js` — pure logic (ranking, stats, focus summaries, ICS, reminders) as a UMD module.
+- `tempo-core.js` — pure logic (ranking, stats, focus summaries, ICS, reminders) as a UMD module.
 - `universities.js` — the 7-institution e-mail rulebook (domain, separator, case), also UMD.
-- `planify.js` — UI wiring: hash routing, views, kanban, booking, zen mode, palette, theming.
-- `planify.css` — design tokens, light/dark re-declarations, glass recipe, print rules.
+- `tempo.js` — UI wiring: hash routing, views, kanban, booking, zen mode, palette, theming.
+- `tempo.css` — design tokens, light/dark re-declarations, glass recipe, print rules.
 - State persists in `localStorage`; the demo workspace is seeded (deadlines, meetings, focus history) so every screen has something real to show.
 
 ## Getting started
 
 ```bash
 git clone https://github.com/Gusnam/Planify-Task-Appointment-Management-System.git
-cd Planify-Task-Appointment-Management-System
+cd Tempo-Task-Appointment-Management-System
 npx serve public
 # or
 python -m http.server 8000 --directory public
@@ -108,7 +108,7 @@ Beyond automation, the UI passes a manual battery at 1440 / 820 / 390 px — int
 ## Project structure
 
 ```
-Planify/
+Tempo/
 ├── public/
 │   ├── index.html              # intro + app shell (SVG sprite, hash-routed pages)
 │   ├── login.html              # sign in — one field: e-mail / phone / username + SSO
@@ -116,11 +116,11 @@ Planify/
 │   ├── dashboard.html          # dashboard view
 │   ├── manifest.json · icons/ # PWA manifest + 192/512/maskable icons
 │   └── assets/
-│       ├── css/planify.css    # tokens, themes, glass, print
+│       ├── css/tempo.css    # tokens, themes, glass, print
 │       └── js/
-│           ├── planify-core.js    # pure logic (UMD)
+│           ├── tempo-core.js    # pure logic (UMD)
 │           ├── universities.js    # institution rules + validators (UMD)
-│           └── planify.js         # UI wiring and views
+│           └── tempo.js         # UI wiring and views
 ├── media/                      # gallery stills + teaser renders (GIF / MP4)
 ├── .github/workflows/ci.yml   # JS syntax check on every push
 └── FRONTEND.md                # full design-system & feature documentation

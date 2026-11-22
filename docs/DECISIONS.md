@@ -1,11 +1,11 @@
-# PLANIFY — Decisions Log (ADRs)
+# TEMPO — Decisions Log (ADRs)
 
 - **Status:** living log · **Date:** 2026-11-19
 
 ## ADR-0001 — Design tokens are authoritative over the production brief
 
-- **Context:** Brief §4 specifies spacing 4-pt grid, radii, icon grid, type scale; shipped `planify.css` uses px tokens, `--r: 6px`, 18px icon grid, clamp-based scale.
-- **Decision:** The code in `public/assets/css/planify.css` wins; brief conflicts recorded here.
+- **Context:** Brief §4 specifies spacing 4-pt grid, radii, icon grid, type scale; shipped `tempo.css` uses px tokens, `--r: 6px`, 18px icon grid, clamp-based scale.
+- **Decision:** The code in `public/assets/css/tempo.css` wins; brief conflicts recorded here.
 - **Consequence:** Design kit (`docs/DESIGN-KIT.md`) is extracted from code, not brief.
 
 ## ADR-0002 — License not yet chosen
@@ -16,7 +16,7 @@
 ## ADR-0003 — Backend is greenfield; prototype logic is client-side only
 
 - **Context:** `config/`, `controllers/`, `includes/`, `models/` are empty; all state in localStorage/JS arrays.
-- **Decision:** Phase 1 builds the PHP backend from scratch; pure logic from `planify-core.js` ports to PHP with parity tests.
+- **Decision:** Phase 1 builds the PHP backend from scratch; pure logic from `tempo-core.js` ports to PHP with parity tests.
 
 ## ADR-0004 — `manifest.json` is valid
 
@@ -26,4 +26,4 @@
 ## ADR-0005 — Two prototype copies exist
 
 - **Context:** `C:/Users/Hp/Desktop/java` (source-of-record for design gallery work) vs cloned `C:/Users/Hp/Desktop/planify`.
-- **Decision:** Canonical repo = cloned `planify` tree; reconciliation with `java/` pending.
+- **Decision:** Canonical repo = cloned `tempo` tree; reconciliation with `java/` pending.

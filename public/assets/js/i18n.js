@@ -1,10 +1,10 @@
-// PLANIFY — i18n core (Phase 4, slice 1 + slice 2)
+// TEMPO — i18n core (Phase 4, slice 1 + slice 2)
 // Locale registry + interpolation. EN baseline; FR added per-slice as strings are extracted.
-window.PlanifyI18n = (function () {
+window.TempoI18n = (function () {
   'use strict';
 
   const en = {
-    'app.name': 'Planify',
+    'app.name': 'Tempo',
     'app.tagline': 'Plan, focus, and book — in one place',
     'nav.dashboard': 'Dashboard',
     'nav.tasks': 'Tasks',
@@ -50,7 +50,7 @@ window.PlanifyI18n = (function () {
     'reminders.statusOn': 'Desktop reminders are on — deadlines and meetings, once per event.',
     'reminders.statusBlocked': 'Blocked — allow notifications for this site in your browser settings.',
     'reminders.statusAlert': 'Deadline + meeting alerts, once per event.',
-    'calendar.exported': 'Calendar exported as planify-calendar.ics',
+    'calendar.exported': 'Calendar exported as tempo-calendar.ics',
     'calendar.failed': 'Could not export the calendar',
     'common.save': 'Save',
     'common.cancel': 'Cancel',
@@ -91,8 +91,8 @@ window.PlanifyI18n = (function () {
   };
 
   const fr = {
-    'app.name': 'Planify',
-    'app.tagline': 'Planifie, te concentre et réserve — au même endroit',
+    'app.name': 'Tempo',
+    'app.tagline': 'Tempo, te concentre et réserve — au même endroit',
     'nav.dashboard': 'Tableau de bord',
     'nav.tasks': 'Tâches',
     'nav.appointments': 'Rendez-vous',
@@ -137,7 +137,7 @@ window.PlanifyI18n = (function () {
     'reminders.statusOn': 'Les rappels de bureau sont activés — échéances et rendez-vous, une fois par événement.',
     'reminders.statusBlocked': 'Bloqué — autorisez les notifications pour ce site dans les paramètres de votre navigateur.',
     'reminders.statusAlert': 'Alertes échéance + rendez-vous, une fois par événement.',
-    'calendar.exported': 'Calendrier exporté : planify-calendar.ics',
+    'calendar.exported': 'Calendrier exporté : tempo-calendar.ics',
     'calendar.failed': 'Impossible d’exporter le calendrier',
     'common.save': 'Enregistrer',
     'common.cancel': 'Annuler',
@@ -180,13 +180,13 @@ window.PlanifyI18n = (function () {
   const locales = { en: en, fr: fr, ar: {} };
   const fallbackLocale = 'en';
 
-  let locale = localStorage.getItem('planify.locale') || fallbackLocale;
+  let locale = localStorage.getItem('tempo.locale') || fallbackLocale;
   document.documentElement.lang = locale;
   document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   function setLocale(next) {
     locale = Object.prototype.hasOwnProperty.call(locales, next) ? next : fallbackLocale;
-    localStorage.setItem('planify.locale', locale);
+    localStorage.setItem('tempo.locale', locale);
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
     return locale;

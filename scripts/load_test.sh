@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PLANIFY — smoke/load probe script (Phase 4 slice 15).
+# TEMPO — smoke/load probe script (Phase 4 slice 15).
 # Hits the health + auth surfaces to verify the API answers under sequential load.
 # Usage: ./scripts/load_test.sh [base_url] [iterations]
 BASE="${1:-http://localhost:8080}"

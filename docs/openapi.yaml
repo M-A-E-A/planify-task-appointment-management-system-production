@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: Planify JSON API
+  title: Tempo JSON API
   version: 1.0.0
   description: >-
-    JSON REST API for Planify (task & appointment management, multi-tenant).
+    JSON REST API for Tempo (task & appointment management, multi-tenant).
     The delivered dispatcher mounts every surface under the /api/v1 prefix with
     the pattern POST|GET|PUT::<resource>::::<action>. Every business endpoint
     resolves the caller from a session token and scopes reads/writes to that
@@ -11,7 +11,7 @@ info:
     for POST/PUT, query string for GET.
 servers:
   - url: /api/v1
-    description: Planify API (nginx location prefix; host varies by deployment)
+    description: Tempo API (nginx location prefix; host varies by deployment)
 security:
   - bearerAuth: []
 tags:

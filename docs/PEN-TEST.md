@@ -1,4 +1,4 @@
-# PLANIFY — Pen-Test Preparation (Phase 5, slice 4)
+# TEMPO — Pen-Test Preparation (Phase 5, slice 4)
 
 - **Status:** living document — **delivered** (Phase 5 slice 4); checklist coverage items status updated (Phase 5 closure prep).
 
@@ -8,7 +8,7 @@
 
 ## 2. Checklist
 
-- [x] Brute-force / lockout coverage (`login_attempts`, `PLANIFY_AUTH_LOCK_AFTER`).
+- [x] Brute-force / lockout coverage (`login_attempts`, `TEMPO_AUTH_LOCK_AFTER`).
 - [x] Tenant isolation (cross-tenant task/booking reads return 404/empty).
 - [x] Booking capacity race (`SELECT … FOR UPDATE`, transaction, rollback).
 - [x] SQL injection (PDO prepared statements, all inputs parameterized).

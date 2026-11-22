@@ -1,15 +1,15 @@
 /* ============================================================
-   PLANIFY — pure logic core (no DOM, no storage, no timers)
+   TEMPO — pure logic core (no DOM, no storage, no timers)
    ------------------------------------------------------------
-   Loaded by the browser app as `window.PLANIFY_CORE` (script tag
-   before planify.js) and required directly by the node unit
+   Loaded by the browser app as `window.TEMPO_CORE` (script tag
+   before tempo.js) and required directly by the node unit
    tests (`module.exports`). Every function is side-effect free:
    plain values in, plain values out.
    ============================================================ */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  root.PLANIFY_CORE = api;
+  root.TEMPO_CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
@@ -200,19 +200,19 @@
     var fmtDate = function (d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
     var stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' +
       pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Planify//Front-end prototype//EN',
-      'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Planify'];
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tempo//Full-stack product//EN',
+      'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Tempo'];
     meetings.forEach(function (m) {
       var start = new Date(m.date + 'T' + m.time + ':00');
       var end = new Date(start.getTime() + 60 * 60 * 1000);
-      lines.push('BEGIN:VEVENT', 'UID:planify-meeting-' + m.id + '@planify', 'DTSTAMP:' + stamp,
+      lines.push('BEGIN:VEVENT', 'UID:tempo-meeting-' + m.id + '@tempo', 'DTSTAMP:' + stamp,
         'DTSTART:' + fmtLocal(start), 'DTEND:' + fmtLocal(end),
         'SUMMARY:' + icsEscape(m.title), 'DESCRIPTION:' + icsEscape('with ' + m.with), 'END:VEVENT');
     });
     tasks.forEach(function (t) {
       var start = new Date(t.deadline + 'T12:00:00');
       var end = new Date(start); end.setDate(end.getDate() + 1);
-      lines.push('BEGIN:VEVENT', 'UID:planify-task-' + t.id + '@planify', 'DTSTAMP:' + stamp,
+      lines.push('BEGIN:VEVENT', 'UID:tempo-task-' + t.id + '@tempo', 'DTSTAMP:' + stamp,
         'DTSTART;VALUE=DATE:' + fmtDate(start), 'DTEND;VALUE=DATE:' + fmtDate(end),
         'SUMMARY:' + icsEscape('Task due: ' + t.title),
         'DESCRIPTION:' + icsEscape(t.priority + ' priority · ' + t.category),

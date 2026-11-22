@@ -36,16 +36,16 @@ const meetings = [
 
 function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const TODAY = isoDate(new Date());
-/* pure logic lives in planify-core.js (shared with the node unit tests) */
-const CORE = window.PLANIFY_CORE;
+/* pure logic lives in tempo-core.js (shared with the node unit tests) */
+const CORE = window.TEMPO_CORE;
 
 /* ===== Demo identity: generated guest name — the demo ships no personal data ===== */
-const GUEST_NAME_KEY='planify.guest.name';
+const GUEST_NAME_KEY='tempo.guest.name';
 function guestName(){
   let saved='';
   try{saved=localStorage.getItem(GUEST_NAME_KEY)||'';}catch{}
-  if(!/^Planifier \d+$/.test(saved)){
-    saved=`Planifier ${1000+Math.floor(Math.random()*9000)}`;
+  if(!/^Tempo \d+$/.test(saved)){
+    saved=`Tempo ${1000+Math.floor(Math.random()*9000)}`;
     try{localStorage.setItem(GUEST_NAME_KEY,saved);}catch{}
   }
   return saved;
@@ -53,7 +53,7 @@ function guestName(){
 const USER_NAME=guestName();
 /* the same generated identity drives the greeting, the sidebar card and the profile form */
 function applyGuestIdentity(){
-  const first=(USER_NAME.split(/\s+/)[0]||'Planifier')[0].toUpperCase();
+  const first=(USER_NAME.split(/\s+/)[0]||'Tempo')[0].toUpperCase();
   const sideName=document.querySelector('.user-mini strong');
   if(sideName)sideName.textContent=USER_NAME;
   const sideAvatar=document.querySelector('.user-mini .avatar');
@@ -62,7 +62,7 @@ function applyGuestIdentity(){
   if(profileAvatar)profileAvatar.textContent=first;
   const nameParts=USER_NAME.split(/\s+/);
   const firstName=document.querySelector('#settings-form [name="firstname"]');
-  if(firstName)firstName.value=nameParts[0]||'Planifier';
+  if(firstName)firstName.value=nameParts[0]||'Tempo';
   const lastName=document.querySelector('#settings-form [name="lastname"]');
   if(lastName)lastName.value=nameParts.slice(1).join(' ');
 }
@@ -97,7 +97,7 @@ function showToast(message,undo){
     const btn=document.createElement('button');
     btn.type='button';
     btn.className='toast-undo';
-    btn.textContent=PlanifyI18n.t('common.undo');
+    btn.textContent=TempoI18n.t('common.undo');
     btn.addEventListener('click',()=>{clearTimeout(toastTimer);toast.classList.remove('show');undo();});
     toast.appendChild(btn);
   }
@@ -123,13 +123,13 @@ window.addEventListener('hashchange',()=>{if(!zen.active)route()});
 navItems.forEach(item=>{
   const lbl=item.querySelector('span:not(.nav-count)');
   const labelMap={
-    dashboard:PlanifyI18n.t('nav.dashboard'),
-    insights:PlanifyI18n.t('nav.insights'),
-    tasks:PlanifyI18n.t('nav.myTasks'),
-    calendar:PlanifyI18n.t('nav.myCalendar'),
-    booking:PlanifyI18n.t('nav.book'),
-    availability:PlanifyI18n.t('nav.availability'),
-    settings:PlanifyI18n.t('nav.settings'),
+    dashboard:TempoI18n.t('nav.dashboard'),
+    insights:TempoI18n.t('nav.insights'),
+    tasks:TempoI18n.t('nav.myTasks'),
+    calendar:TempoI18n.t('nav.myCalendar'),
+    booking:TempoI18n.t('nav.book'),
+    availability:TempoI18n.t('nav.availability'),
+    settings:TempoI18n.t('nav.settings'),
   };
   if(lbl)lbl.textContent=labelMap[item.dataset.page]||item.dataset.page;
 });
@@ -163,10 +163,10 @@ function renderDashboardTasks(){
 }
 
 /* ================= Dashboard: live metrics, greeting, agenda, notifications ================= */
-const FOCUS_MINS_KEY='planify.focus.mins';
+const FOCUS_MINS_KEY='tempo.focus.mins';
 const FOCUS_MINS_BASE=870; // seeded demo total → 14.5 hrs
-const FOCUS_DAYS_KEY='planify.focus.days';
-const FOCUS_SESSIONS_KEY='planify.focus.sessions';
+const FOCUS_DAYS_KEY='tempo.focus.days';
+const FOCUS_SESSIONS_KEY='tempo.focus.sessions';
 const FOCUS_SESSIONS_BASE=34;
 /* seeded 14-day history (sums to the 870 min total above) so the
    Insights chart, streaks and week review have real data on first run */
@@ -208,7 +208,7 @@ function addFocusMins(mins){
 
 function renderGreeting(){
   const h=new Date().getHours();
-  const part=h<12?PlanifyI18n.t('nav.greetMorning'):h<18?PlanifyI18n.t('nav.greetAfternoon'):PlanifyI18n.t('nav.greetEvening');
+  const part=h<12?TempoI18n.t('nav.greetMorning'):h<18?TempoI18n.t('nav.greetAfternoon'):TempoI18n.t('nav.greetEvening');
   const greet=document.querySelector('#dashboard-greeting');
   if(greet)greet.textContent=`${part}, ${USER_NAME}`;
   const date=document.querySelector('#dashboard-date');
@@ -216,7 +216,7 @@ function renderGreeting(){
 }
 
 function nextAppointmentLabel(upcoming){
-  if(!upcoming.length)return PlanifyI18n.t('booking.nothingYet');
+  if(!upcoming.length)return TempoI18n.t('booking.nothingYet');
   const nowD=new Date();
   const todayNoon=new Date(`${TODAY}T12:00:00`);
   for(const m of upcoming){
@@ -275,7 +275,7 @@ function renderInsights(){
   if(note){
     const parts=[`Averaging ${stats.avg14} min a day`,`${stats.activeDays} active day${stats.activeDays===1?'':'s'} of 14`];
     if(stats.best)parts.push(`best streak ${stats.best} day${stats.best===1?'':'s'}`);
-    note.textContent=PlanifyI18n.t('focus.historyNote',{avg:stats.avg14,activeDays:stats.activeDays,best:stats.best||0});
+    note.textContent=TempoI18n.t('focus.historyNote',{avg:stats.avg14,activeDays:stats.activeDays,best:stats.best||0});
   }
 
   const review=CORE.weekReview({tasks,meetings,focusDays:focusDays(),today:TODAY});
@@ -318,7 +318,7 @@ function renderInsights(){
 renderInsights();
 document.querySelector('#insights-refresh')?.addEventListener('click',()=>{
   renderInsights();
-  showToast(PlanifyI18n.t('insights.refreshed'));
+  showToast(TempoI18n.t('insights.refreshed'));
 });
 
 /* ---- Your agenda: next 5 days from today + that day's timeline ---- */
@@ -434,11 +434,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!notifPanel.hidden)
 document.querySelector('#notif-mark-read').addEventListener('click',()=>{
   notifUnread=false;
   syncNotifDot();
-  showToast(PlanifyI18n.t('notifications.markedRead'));
+  showToast(TempoI18n.t('notifications.markedRead'));
 });
 
 /* ---- desktop reminders: real Web Notifications for deadlines + meetings ---- */
-const REMINDER_SEEN_KEY='planify.reminder.seen';
+const REMINDER_SEEN_KEY='tempo.reminder.seen';
 function reminderSeen(){
   try{const raw=JSON.parse(localStorage.getItem(REMINDER_SEEN_KEY));if(Array.isArray(raw))return raw;}catch{}
   return [];
@@ -454,18 +454,18 @@ function syncReminderUI(){
   if(!btn||!status)return;
   if(typeof Notification==='undefined'){
     btn.hidden=true;
-    status.textContent=PlanifyI18n.t('reminders.statusUnsupported');
+    status.textContent=TempoI18n.t('reminders.statusUnsupported');
     return;
   }
   if(Notification.permission==='granted'){
     btn.hidden=true;
-    status.textContent=PlanifyI18n.t('reminders.statusOn');
+    status.textContent=TempoI18n.t('reminders.statusOn');
   }else if(Notification.permission==='denied'){
     btn.hidden=true;
-    status.textContent=PlanifyI18n.t('reminders.statusBlocked');
+    status.textContent=TempoI18n.t('reminders.statusBlocked');
   }else{
     btn.hidden=false;
-    status.textContent=PlanifyI18n.t('reminders.statusAlert');
+    status.textContent=TempoI18n.t('reminders.statusAlert');
   }
 }
 function checkReminders(force){
@@ -475,17 +475,17 @@ function checkReminders(force){
     try{new Notification(r.title,{body:r.body,tag:r.key});}catch{}
     markReminderSeen(r.key);
   });
-  if(due.length&&force)showToast(PlanifyI18n.t('reminders.sent',{count:due.length}));
+  if(due.length&&force)showToast(TempoI18n.t('reminders.sent',{count:due.length}));
   return due.length;
 }
 document.querySelector('#notif-enable')?.addEventListener('click',async()=>{
-  if(typeof Notification==='undefined'){showToast(PlanifyI18n.t('reminders.unsupported'));return;}
+  if(typeof Notification==='undefined'){showToast(TempoI18n.t('reminders.unsupported'));return;}
   try{
     const perm=await Notification.requestPermission();
     syncReminderUI();
-    if(perm==='granted'){showToast(PlanifyI18n.t('reminders.enabled'));checkReminders(true);}
-    else showToast(PlanifyI18n.t('reminders.off'));
-  }catch{showToast(PlanifyI18n.t('reminders.failed'));}
+    if(perm==='granted'){showToast(TempoI18n.t('reminders.enabled'));checkReminders(true);}
+    else showToast(TempoI18n.t('reminders.off'));
+  }catch{showToast(TempoI18n.t('reminders.failed'));}
 });
 syncReminderUI();
 window.__reminders={
@@ -510,7 +510,7 @@ function renderTasks(){
   const prevRects=new Map();
   if(!reduceMotion)document.querySelectorAll('#kanban .kanban-card[data-task-id]').forEach(c=>prevRects.set(c.dataset.taskId,c.getBoundingClientRect()));
   document.querySelector('#kanban').innerHTML=statuses.map(status=>`<section class="kanban-column" data-status="${status}"><div class="column-head"><div><i></i><strong>${taskStatusLabel(status)}</strong><span>${data.filter(t=>t.status===status).length}</span></div><button class="card-menu" aria-label="Options"><svg class="ico" aria-hidden="true"><use href="#i-dots"/></svg></button></div>${data.filter(t=>t.status===status).map(task=>`<article class="kanban-card" draggable="true" tabindex="0" data-task-id="${task.id}" aria-label="${task.title}, ${task.priority} priority, due ${formatDate(task.deadline)}. Arrow keys move it between columns."><span class="category">${task.category}${task.repeat?' · <svg class="ico" aria-hidden="true" style="width:11px;height:11px;vertical-align:-1px"><use href="#i-repeat"/></svg>':''}</span><h3>${task.title}</h3><p>${task.description}</p><div class="kanban-foot"><time><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> ${formatDate(task.deadline)}</time><span class="priority-pill ${priorityClass(task.priority)}" title="${task.priority} priority">${CORE.priorityChip(task.priority)}</span></div></article>`).join('')||'<p style="color:var(--muted);font-size:.72rem;text-align:center;padding:25px">No tasks here</p>'}</section>`).join('');
-  document.querySelector('#task-table-body').innerHTML=data.map(task=>`<tr><td><strong>${task.title}</strong>${task.repeat?' <svg class="ico" aria-hidden="true" style="width:12px;height:12px;color:var(--green)"><use href="#i-repeat"/></svg>':''}</td><td><select class="row-status" data-status-for="${task.id}" aria-label="Status for ${task.title}">${statuses.map(s=>`<option value="${s}"${s===task.status?' selected':''}>${taskStatusLabel(s)}</option>`).join('')}</select></td><td><span class="priority-pill ${priorityClass(task.priority)}" title="${task.priority} priority">${CORE.priorityChip(task.priority)}</span></td><td>${formatDate(task.deadline)}</td><td><button class="card-menu" data-delete-task="${task.id}">Delete</button></td></tr>`).join('');
+  document.querySelector('#task-table-body').innerHTML=data.map(task=>`<tr><td><strong>${task.title}</strong>${task.repeat?' <svg class="ico" aria-hidden="true" style="width:12px;height:12px;color:var(--indigo)"><use href="#i-repeat"/></svg>':''}</td><td><select class="row-status" data-status-for="${task.id}" aria-label="Status for ${task.title}">${statuses.map(s=>`<option value="${s}"${s===task.status?' selected':''}>${taskStatusLabel(s)}</option>`).join('')}</select></td><td><span class="priority-pill ${priorityClass(task.priority)}" title="${task.priority} priority">${CORE.priorityChip(task.priority)}</span></td><td>${formatDate(task.deadline)}</td><td><button class="card-menu" data-delete-task="${task.id}">Delete</button></td></tr>`).join('');
   // FLIP: play the position changes captured before the re-render
   if(!reduceMotion)document.querySelectorAll('#kanban .kanban-card[data-task-id]').forEach(c=>{
     if(!c.animate)return;
@@ -550,15 +550,15 @@ function transitionTask(task,nextStatus,message){
   const spawned=nextStatus==='Completed'?spawnRecurring(task):null;
   renderTasks();
   if(nextStatus==='Completed')playTaskSound();
-  const finalMessage=spawned?PlanifyI18n.t('task.nextWeek'):message;
+  const finalMessage=spawned?TempoI18n.t('task.nextWeek'):message;
   return {changed:true,undo:()=>{task.status=prev;unspawnRecurring(spawned);renderTasks();},message:finalMessage};
 }
 
 document.addEventListener('click',e=>{
   const complete=e.target.closest('[data-complete]');
-  if(complete){const task=tasks.find(t=>t.id===Number(complete.dataset.complete));if(task){const next=task.status==='Completed'?'To do':'Completed';const t=transitionTask(task,next,next==='Completed'?PlanifyI18n.t('task.completed'):PlanifyI18n.t('task.movedBack'));if(t.changed)showToast(t.message,t.undo);}}
+  if(complete){const task=tasks.find(t=>t.id===Number(complete.dataset.complete));if(task){const next=task.status==='Completed'?'To do':'Completed';const t=transitionTask(task,next,next==='Completed'?TempoI18n.t('task.completed'):TempoI18n.t('task.movedBack'));if(t.changed)showToast(t.message,t.undo);}}
   const del=e.target.closest('[data-delete-task]');
-  if(del){const index=tasks.findIndex(t=>t.id===Number(del.dataset.deleteTask));const [removed]=tasks.splice(index,1);renderTasks();showToast(PlanifyI18n.t('task.deleted'),()=>{tasks.splice(index,0,removed);renderTasks();});}
+  if(del){const index=tasks.findIndex(t=>t.id===Number(del.dataset.deleteTask));const [removed]=tasks.splice(index,1);renderTasks();showToast(TempoI18n.t('task.deleted'),()=>{tasks.splice(index,0,removed);renderTasks();});}
 });
 
 // Kanban drag & drop — dropping a card into another column changes its status
@@ -599,7 +599,7 @@ kanbanEl.addEventListener('drop',e=>{
   if(!task)return;
   const status=col.dataset.status;
   if(task.status===status)return;
-  const t=transitionTask(task,status,status==='Completed'?PlanifyI18n.t('task.completed'):PlanifyI18n.t('task.movedTo',{title:task.title,status}));
+  const t=transitionTask(task,status,status==='Completed'?TempoI18n.t('task.completed'):TempoI18n.t('task.movedTo',{title:task.title,status}));
   if(t.changed)showToast(t.message,t.undo);
 });
 
@@ -608,16 +608,16 @@ document.addEventListener('change',e=>{
   const sel=e.target.closest('.row-status');if(!sel)return;
   const task=tasks.find(t=>t.id===Number(sel.dataset.statusFor));
   if(!task||task.status===sel.value)return;
-  const t=transitionTask(task,sel.value,sel.value==='Completed'?PlanifyI18n.t('task.completed'):PlanifyI18n.t('task.movedTo',{title:task.title,status:sel.value}));
+  const t=transitionTask(task,sel.value,sel.value==='Completed'?TempoI18n.t('task.completed'):TempoI18n.t('task.movedTo',{title:task.title,status:sel.value}));
   if(t.changed)showToast(t.message,t.undo);
 });
 
 // keyboard-operable kanban (a11y): ← / → move the focused card between columns
 const KANBAN_STATUSES=['To do','In progress','Completed'];
 const taskStatusLabel=(s)=>{
-  if(s==='To do')return PlanifyI18n.t('task.statusToDo');
-  if(s==='In progress')return PlanifyI18n.t('task.statusInProgress');
-  if(s==='Completed')return PlanifyI18n.t('task.statusCompleted');
+  if(s==='To do')return TempoI18n.t('task.statusToDo');
+  if(s==='In progress')return TempoI18n.t('task.statusInProgress');
+  if(s==='Completed')return TempoI18n.t('task.statusCompleted');
   return s;
 };
 kanbanEl.addEventListener('keydown',e=>{
@@ -630,7 +630,7 @@ kanbanEl.addEventListener('keydown',e=>{
   if(!task)return;
   const next=KANBAN_STATUSES[KANBAN_STATUSES.indexOf(task.status)+dir];
   if(!next)return;
-  const t=transitionTask(task,next,next==='Completed'?PlanifyI18n.t('task.completed'):PlanifyI18n.t('task.movedTo',{title:task.title,status:next}));
+  const t=transitionTask(task,next,next==='Completed'?TempoI18n.t('task.completed'):TempoI18n.t('task.movedTo',{title:task.title,status:next}));
   if(!t.changed)return;
   showToast(t.message,t.undo);
   // the board re-renders — put focus back on the same card
@@ -651,9 +651,9 @@ document.querySelectorAll('[data-action="new-task"]').forEach(b=>b.addEventListe
 document.querySelectorAll('[data-action="new-slot"]').forEach(b=>b.addEventListener('click',()=>openModal('#slot-modal')));
 document.querySelectorAll('[data-close-modal]').forEach(b=>b.addEventListener('click',closeModals));
 
-document.querySelector('#task-form').addEventListener('submit',e=>{e.preventDefault();tasks.unshift({id:Date.now(),title:document.querySelector('#new-task-title').value,description:document.querySelector('#new-task-description').value||'No description added.',deadline:document.querySelector('#new-task-deadline').value,priority:document.querySelector('#new-task-priority').value,status:document.querySelector('#new-task-status').value,category:document.querySelector('#new-task-category').value,repeat:document.querySelector('#new-task-repeat')?.checked||false});e.target.reset();closeModals();renderTasks();showToast(PlanifyI18n.t('task.created'));});
+document.querySelector('#task-form').addEventListener('submit',e=>{e.preventDefault();tasks.unshift({id:Date.now(),title:document.querySelector('#new-task-title').value,description:document.querySelector('#new-task-description').value||'No description added.',deadline:document.querySelector('#new-task-deadline').value,priority:document.querySelector('#new-task-priority').value,status:document.querySelector('#new-task-status').value,category:document.querySelector('#new-task-category').value,repeat:document.querySelector('#new-task-repeat')?.checked||false});e.target.reset();closeModals();renderTasks();showToast(TempoI18n.t('task.created'));});
 
-document.querySelector('#slot-form').addEventListener('submit',e=>{e.preventDefault();const date=document.querySelector('#slot-date').value;const start=document.querySelector('#slot-start').value;const end=document.querySelector('#slot-end').value;if(end<=start){showToast(PlanifyI18n.t('task.endAfterStart'));return}e.target.reset();closeModals();showToast(PlanifyI18n.t('task.slotPublished',{date:formatDate(date),start,end}));});
+document.querySelector('#slot-form').addEventListener('submit',e=>{e.preventDefault();const date=document.querySelector('#slot-date').value;const start=document.querySelector('#slot-start').value;const end=document.querySelector('#slot-end').value;if(end<=start){showToast(TempoI18n.t('task.endAfterStart'));return}e.target.reset();closeModals();showToast(TempoI18n.t('task.slotPublished',{date:formatDate(date),start,end}));});
 
 function buildCalendar(){
   const grid=document.querySelector('#month-grid');
@@ -728,7 +728,7 @@ document.querySelector('#cal-today').addEventListener('click',()=>{
   const t=new Date();
   calYear=t.getFullYear();calMonth=t.getMonth();calSelected=TODAY;
   buildCalendar();
-  showToast(PlanifyI18n.t('nav.today'));
+  showToast(TempoI18n.t('nav.today'));
 });
 
 document.querySelector('#month-grid').addEventListener('click',e=>{
@@ -827,18 +827,18 @@ function buildICS(){
   const fmtDate=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`;
   const now=new Date();
   const stamp=`${now.getUTCFullYear()}${p(now.getUTCMonth()+1)}${p(now.getUTCDate())}T${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}Z`;
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Planify//Front-end prototype//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Planify'];
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tempo//Full-stack product//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Tempo'];
   meetings.forEach(m=>{
     const start=new Date(`${m.date}T${m.time}:00`);
     const end=new Date(start.getTime()+60*60*1000);
-    lines.push('BEGIN:VEVENT',`UID:planify-meeting-${m.id}@planify`,`DTSTAMP:${stamp}`,
+    lines.push('BEGIN:VEVENT',`UID:tempo-meeting-${m.id}@tempo`,`DTSTAMP:${stamp}`,
       `DTSTART:${fmtLocal(start)}`,`DTEND:${fmtLocal(end)}`,
       `SUMMARY:${icsEscape(m.title)}`,`DESCRIPTION:${icsEscape('with '+m.with)}`,'END:VEVENT');
   });
   tasks.forEach(t=>{
     const start=new Date(`${t.deadline}T12:00:00`);
     const end=new Date(start);end.setDate(end.getDate()+1);
-    lines.push('BEGIN:VEVENT',`UID:planify-task-${t.id}@planify`,`DTSTAMP:${stamp}`,
+    lines.push('BEGIN:VEVENT',`UID:tempo-task-${t.id}@tempo`,`DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${fmtDate(start)}`,`DTEND;VALUE=DATE:${fmtDate(end)}`,
       `SUMMARY:${icsEscape('Task due: '+t.title)}`,
       `DESCRIPTION:${icsEscape(t.priority+' priority · '+t.category)}`,
@@ -853,14 +853,14 @@ function exportICS(){
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=url;
-    a.download='planify-calendar.ics';
+    a.download='tempo-calendar.ics';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),4000);
-    showToast(PlanifyI18n.t('calendar.exported'));
+    showToast(TempoI18n.t('calendar.exported'));
   }catch(err){
-    showToast(PlanifyI18n.t('calendar.failed'));
+    showToast(TempoI18n.t('calendar.failed'));
   }
 }
 document.querySelector('#cal-export').addEventListener('click',exportICS);
@@ -877,7 +877,7 @@ if(icsFileInput)icsFileInput.addEventListener('change',async()=>{
   try{
     const text=await file.text();
     const events=CORE.parseICS(text);
-    if(!events.length){showToast(PlanifyI18n.t('calendar.noEvents'));return;}
+    if(!events.length){showToast(TempoI18n.t('calendar.noEvents'));return;}
     let addedTasks=0,addedMeetings=0,skipped=0;
     events.forEach(ev=>{
       const iso=isoDate(ev.start);
@@ -897,10 +897,10 @@ if(icsFileInput)icsFileInput.addEventListener('change',async()=>{
     const parts=[];
     if(addedMeetings)parts.push(`${addedMeetings} appointment${addedMeetings>1?'s':''}`);
     if(addedTasks)parts.push(`${addedTasks} task${addedTasks>1?'s':''}`);
-    if(!parts.length)showToast(PlanifyI18n.t('calendar.alreadyThere'));
-    else showToast(PlanifyI18n.t('calendar.imported',{names:parts.join(' and '),skipped:skipped?` · ${skipped} skipped`:''}));
+    if(!parts.length)showToast(TempoI18n.t('calendar.alreadyThere'));
+    else showToast(TempoI18n.t('calendar.imported',{names:parts.join(' and '),skipped:skipped?` · ${skipped} skipped`:''}));
   }catch{
-    showToast(PlanifyI18n.t('calendar.readFailed'));
+    showToast(TempoI18n.t('calendar.readFailed'));
   }finally{
     icsFileInput.value='';
   }
@@ -945,7 +945,7 @@ document.querySelector('#booking-summary').addEventListener('click',e=>{
     const note=document.querySelector('#booking-note').value.trim();
     meetings.push({id:'m'+Date.now(),date:bookDate,time:selectedSlot,title:note?note.slice(0,40):`Meeting with ${selectedProvider.name}`,with:selectedProvider.name,tone:'violet'});
     const label=new Date(`${bookDate}T12:00:00`).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-    showToast(PlanifyI18n.t('booking.booked',{name:selectedProvider.name,label,slot:selectedSlot}));
+    showToast(TempoI18n.t('booking.booked',{name:selectedProvider.name,label,slot:selectedSlot}));
     selectedSlot=null;
     buildCalendar();
     renderDashboardStats();
@@ -964,8 +964,8 @@ document.querySelector('#provider-chips').addEventListener('click',e=>{
 });
 
 function renderAvailability(){document.querySelector('#availability-days').innerHTML=availability.map((d,i)=>`<div class="availability-day"><strong>${d.day}</strong><label class="switch-row"><input data-day-toggle="${i}" type="checkbox" ${d.enabled?'checked':''} aria-label="Enable ${d.day}"><span></span></label><div class="hours"><input type="time" value="${d.start}" aria-label="${d.day} start time" ${d.enabled?'':'disabled style="opacity:.4"'}><span>to</span><input type="time" value="${d.end}" aria-label="${d.day} end time" ${d.enabled?'':'disabled style="opacity:.4"'}></div><button class="remove-hour" aria-label="Remove ${d.day} hours"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>`).join('')}
-document.querySelector('#availability-days').addEventListener('change',e=>{if(e.target.matches('[data-day-toggle]')){availability[Number(e.target.dataset.dayToggle)].enabled=e.target.checked;renderAvailability();showToast(PlanifyI18n.t('availability.updated'));}});
-document.querySelector('#copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://planify.ma/abderrahmane')}catch{}showToast(PlanifyI18n.t('booking.copied'));});
+document.querySelector('#availability-days').addEventListener('change',e=>{if(e.target.matches('[data-day-toggle]')){availability[Number(e.target.dataset.dayToggle)].enabled=e.target.checked;renderAvailability();showToast(TempoI18n.t('availability.updated'));}});
+document.querySelector('#copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://tempo.ma/abderrahmane')}catch{}showToast(TempoI18n.t('booking.copied'));});
 
 // ---- Settings: tab switching ----
 document.querySelector('.settings-nav').addEventListener('click',e=>{
@@ -983,12 +983,12 @@ const profileUniversity=settingsForm.elements.namedItem('university');
 const profileEmail=settingsForm.elements.namedItem('email');
 const profileEmailHint=document.querySelector('#profile-email-hint');
 /* the University select is fed from the shared university list */
-if(profileUniversity&&window.planifyUniversityOptions){
-  profileUniversity.innerHTML=window.planifyUniversityOptions('emsi');
+if(profileUniversity&&window.tempoUniversityOptions){
+  profileUniversity.innerHTML=window.tempoUniversityOptions('emsi');
 }
 function syncProfileEmail(){
   const id=profileUniversity?profileUniversity.value:'';
-  const info=window.planifyUniversityHint?window.planifyUniversityHint(id):{placeholder:'you@example.com',hint:'Any valid e-mail address.'};
+  const info=window.tempoUniversityHint?window.tempoUniversityHint(id):{placeholder:'you@example.com',hint:'Any valid e-mail address.'};
   if(profileEmail){
     profileEmail.placeholder=info.placeholder;
     profileEmail.setCustomValidity('');
@@ -996,8 +996,8 @@ function syncProfileEmail(){
   if(profileEmailHint)profileEmailHint.textContent=info.hint;
 }
 function validateProfileEmail(){
-  if(!profileEmail||!window.planifyEmailError)return;
-  profileEmail.setCustomValidity(window.planifyEmailError(profileUniversity?profileUniversity.value:'',profileEmail.value));
+  if(!profileEmail||!window.tempoEmailError)return;
+  profileEmail.setCustomValidity(window.tempoEmailError(profileUniversity?profileUniversity.value:'',profileEmail.value));
 }
 if(profileUniversity)profileUniversity.addEventListener('change',()=>{syncProfileEmail();validateProfileEmail();});
 if(profileEmail)profileEmail.addEventListener('input',()=>{if(profileUniversity&&profileUniversity.value)validateProfileEmail();else if(profileEmail)profileEmail.setCustomValidity('');});
@@ -1007,7 +1007,7 @@ settingsForm.addEventListener('submit',e=>{
   e.preventDefault();
   validateProfileEmail();
   if(!settingsForm.checkValidity()){settingsForm.reportValidity();return;}
-  showToast(PlanifyI18n.t('profile.saved'));
+  showToast(TempoI18n.t('profile.saved'));
 });
 document.querySelector('#settings-cancel').addEventListener('click',()=>{
   for(const [key,value] of settingsInitial){
@@ -1016,7 +1016,7 @@ document.querySelector('#settings-cancel').addEventListener('click',()=>{
   }
   settingsForm.querySelectorAll(':invalid').forEach(f=>f.setCustomValidity(''));
   syncProfileEmail();
-  showToast(PlanifyI18n.t('common.discard'));
+  showToast(TempoI18n.t('common.discard'));
 });
 
 // ---- Settings: profile photo (client-side preview, 2 MB guard) ----
@@ -1025,14 +1025,14 @@ document.querySelector('#change-photo').addEventListener('click',()=>photoInput.
 photoInput.addEventListener('change',()=>{
   const file=photoInput.files[0];
   if(!file)return;
-  if(!/image\/(png|jpe?g)/.test(file.type)){showToast(PlanifyI18n.t('profile.invalidImage'));photoInput.value='';return;}
-  if(file.size>2*1024*1024){showToast(PlanifyI18n.t('profile.imageTooBig'));photoInput.value='';return;}
+  if(!/image\/(png|jpe?g)/.test(file.type)){showToast(TempoI18n.t('profile.invalidImage'));photoInput.value='';return;}
+  if(file.size>2*1024*1024){showToast(TempoI18n.t('profile.imageTooBig'));photoInput.value='';return;}
   const reader=new FileReader();
   reader.onload=()=>{
     const avatar=document.querySelector('#profile-avatar');
     avatar.style.backgroundImage=`url(${reader.result})`;
     avatar.textContent='';
-    showToast(PlanifyI18n.t('profile.photoUpdated'));
+    showToast(TempoI18n.t('profile.photoUpdated'));
   };
   reader.readAsDataURL(file);
 });
@@ -1047,13 +1047,13 @@ document.querySelector('[data-settings-panel="notifications"]').addEventListener
 // ---- Settings: booking preferences ----
 const bookingPrefsForm=document.querySelector('#booking-prefs-form');
 const bookingPrefsInitial=new FormData(bookingPrefsForm);
-bookingPrefsForm.addEventListener('submit',e=>{e.preventDefault();showToast(PlanifyI18n.t('booking.prefsSaved'));});
+bookingPrefsForm.addEventListener('submit',e=>{e.preventDefault();showToast(TempoI18n.t('booking.prefsSaved'));});
 document.querySelector('[data-settings-reset="booking-prefs"]').addEventListener('click',()=>{
   for(const [key,value] of bookingPrefsInitial){
     const field=bookingPrefsForm.elements.namedItem(key);
     if(field)field.value=value;
   }
-  showToast(PlanifyI18n.t('common.discard'));
+  showToast(TempoI18n.t('common.discard'));
 });
 
 // ---- Settings: security (password rules + match check) ----
@@ -1074,7 +1074,7 @@ securityForm.addEventListener('submit',e=>{
   const keptPhone=securityForm.elements.phone?securityForm.elements.phone.value:'';
   securityForm.reset();
   if(securityForm.elements.phone)securityForm.elements.phone.value=keptPhone;
-  showToast(PlanifyI18n.t('auth.passwordUpdated'));
+  showToast(TempoI18n.t('auth.passwordUpdated'));
 });
 
 // ---- Settings: security — phone as a verification tool (second factor) ----
@@ -1091,7 +1091,7 @@ if(verifyPhoneBtn){
     phoneInput.setCustomValidity('');
     verifyPhoneBtn.textContent='Code sent';
     verifyPhoneBtn.disabled=true;
-    showToast(PlanifyI18n.t('auth.codeSent',{value}));
+    showToast(TempoI18n.t('auth.codeSent',{value}));
   });
   phoneInput.addEventListener('input',()=>{
     verifyPhoneBtn.textContent='Send verification code';
@@ -1105,18 +1105,18 @@ const store={
   set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}
 };
 const mqDark=window.matchMedia('(prefers-color-scheme: dark)');
-let themeChoice=store.get('planify.theme','light');
+let themeChoice=store.get('tempo.theme','light');
 /* two palettes: light mode and dark mode each keep their own accent choice.
    The legacy single key seeds both, so an existing choice migrates cleanly. */
-let accentLight=store.get('planify.accent.light',store.get('planify.accent','green'));
-let accentDark=store.get('planify.accent.dark',store.get('planify.accent','green'));
-let densityChoice=store.get('planify.density','comfortable');
-let textsizeChoice=store.get('planify.textsize','default');
+let accentLight=store.get('tempo.accent.light',store.get('tempo.accent','indigo'));
+let accentDark=store.get('tempo.accent.dark',store.get('tempo.accent','indigo'));
+let densityChoice=store.get('tempo.density','comfortable');
+let textsizeChoice=store.get('tempo.textsize','default');
 
 function applyTheme(){
   const dark=themeChoice==='system'?mqDark.matches:themeChoice==='dark';
   document.documentElement.dataset.theme=dark?'dark':'light';
-  store.set('planify.theme',themeChoice);
+  store.set('tempo.theme',themeChoice);
   const use=document.querySelector('#theme-toggle use');
   if(use)use.setAttribute('href',dark?'#i-sun':'#i-moon');
   const btn=document.querySelector('#theme-toggle');
@@ -1127,19 +1127,19 @@ function applyTheme(){
 function applyAccent(){
   const dark=document.documentElement.dataset.theme==='dark';
   document.documentElement.dataset.accent=dark?accentDark:accentLight;
-  store.set('planify.accent.light',accentLight);
-  store.set('planify.accent.dark',accentDark);
+  store.set('tempo.accent.light',accentLight);
+  store.set('tempo.accent.dark',accentDark);
   document.querySelectorAll('[data-accent-choice]').forEach(b=>b.classList.toggle('active',b.dataset.accentChoice===accentLight));
   document.querySelectorAll('[data-accent-dark-choice]').forEach(b=>b.classList.toggle('active',b.dataset.accentDarkChoice===accentDark));
 }
 function applyDensity(){
   document.documentElement.dataset.density=densityChoice;
-  store.set('planify.density',densityChoice);
+  store.set('tempo.density',densityChoice);
   document.querySelectorAll('[data-density-choice]').forEach(b=>b.classList.toggle('active',b.dataset.densityChoice===densityChoice));
 }
 function applyTextsize(){
   document.documentElement.dataset.textsize=textsizeChoice;
-  store.set('planify.textsize',textsizeChoice);
+  store.set('tempo.textsize',textsizeChoice);
   document.querySelectorAll('[data-textsize-choice]').forEach(b=>b.classList.toggle('active',b.dataset.textsizeChoice===textsizeChoice));
 }
 applyTheme();
@@ -1165,14 +1165,14 @@ document.querySelector('#accent-swatches').addEventListener('click',e=>{
   if(!b)return;
   accentLight=b.dataset.accentChoice;
   applyAccent();
-  showToast(PlanifyI18n.t('theme.accentLight'));
+  showToast(TempoI18n.t('theme.accentLight'));
 });
 document.querySelector('#accent-swatches-dark').addEventListener('click',e=>{
   const b=e.target.closest('[data-accent-dark-choice]');
   if(!b)return;
   accentDark=b.dataset.accentDarkChoice;
   applyAccent();
-  showToast(PlanifyI18n.t('theme.accentDark'));
+  showToast(TempoI18n.t('theme.accentDark'));
 });
 document.querySelector('#density-segment').addEventListener('click',e=>{
   const b=e.target.closest('[data-density-choice]');
@@ -1204,18 +1204,18 @@ const SOUND_CUES=[
   {id:'sparkle', name:'Sparkle',      hint:'Tiny glockenspiel cascade'},
   {id:'gong',    name:'Deep Gong',    hint:'Long, low resonance'}
 ];
-let soundCue=store.get('planify.sound.cue','chime');
-let soundTaskCue=store.get('planify.sound.cueTask','ding');
-let soundTarget=store.get('planify.sound.target','timer');
-let soundOn=store.get('planify.sound.on','1')!=='0';
-let soundVolume=Number(store.get('planify.sound.volume','70'));
+let soundCue=store.get('tempo.sound.cue','chime');
+let soundTaskCue=store.get('tempo.sound.cueTask','ding');
+let soundTarget=store.get('tempo.sound.target','timer');
+let soundOn=store.get('tempo.sound.on','1')!=='0';
+let soundVolume=Number(store.get('tempo.sound.volume','70'));
 if(!SOUND_CUES.some(c=>c.id===soundCue))soundCue='chime';
 if(!SOUND_CUES.some(c=>c.id===soundTaskCue))soundTaskCue='ding';
 if(soundTarget!=='task')soundTarget='timer';
 /* quiet hours: OFF by default (22:00–07:00), user opts in */
-let quietOn=store.get('planify.sound.quiet.on','0')==='1';
-let quietStart=store.get('planify.sound.quiet.start','22:00');
-let quietEnd=store.get('planify.sound.quiet.end','07:00');
+let quietOn=store.get('tempo.sound.quiet.on','0')==='1';
+let quietStart=store.get('tempo.sound.quiet.start','22:00');
+let quietEnd=store.get('tempo.sound.quiet.end','07:00');
 if(!/^\d{1,2}:\d{2}$/.test(quietStart))quietStart='22:00';
 if(!/^\d{1,2}:\d{2}$/.test(quietEnd))quietEnd='07:00';
 if(!Number.isFinite(soundVolume))soundVolume=70;
@@ -1361,7 +1361,7 @@ syncSoundUI();
 /* which event the grid is editing: timer finished vs task completed */
 document.querySelectorAll('#sound-target [data-sound-target]').forEach(btn=>btn.addEventListener('click',()=>{
   soundTarget=btn.dataset.soundTarget;
-  store.set('planify.sound.target',soundTarget);
+  store.set('tempo.sound.target',soundTarget);
   syncSoundUI();
 }));
 if(soundGrid)soundGrid.addEventListener('click',e=>{
@@ -1369,10 +1369,10 @@ if(soundGrid)soundGrid.addEventListener('click',e=>{
   if(!card)return;
   if(soundTarget==='task'){
     soundTaskCue=card.dataset.sound;
-    store.set('planify.sound.cueTask',soundTaskCue);
+    store.set('tempo.sound.cueTask',soundTaskCue);
   }else{
     soundCue=card.dataset.sound;
-    store.set('planify.sound.cue',soundCue);
+    store.set('tempo.sound.cue',soundCue);
   }
   syncSoundUI();
   const fresh=soundGrid.querySelector(`[data-sound="${activeCue()}"]`);
@@ -1384,22 +1384,22 @@ if(soundGrid)soundGrid.addEventListener('click',e=>{
 });
 if(soundEnabledEl)soundEnabledEl.addEventListener('change',()=>{
   soundOn=soundEnabledEl.checked;
-  store.set('planify.sound.on',soundOn?'1':'0');
+  store.set('tempo.sound.on',soundOn?'1':'0');
   if(soundOn)playCue(soundCue);
-  showToast(PlanifyI18n.t('focus.sound',{state:soundOn?'on':'off'}));
+  showToast(TempoI18n.t('focus.sound',{state:soundOn?'on':'off'}));
 });
 if(soundVolumeEl){
   soundVolumeEl.addEventListener('input',()=>{
     soundVolume=Math.min(100,Math.max(0,Number(soundVolumeEl.value)||0));
-    store.set('planify.sound.volume',String(soundVolume));
+    store.set('tempo.sound.volume',String(soundVolume));
     if(soundVolumeVal)soundVolumeVal.textContent=`${soundVolume}%`;
   });
   soundVolumeEl.addEventListener('change',()=>{if(soundOn&&soundVolume>0)playCue(soundCue);});
 }
 const soundPreviewBtn=document.querySelector('#sound-preview');
 if(soundPreviewBtn)soundPreviewBtn.addEventListener('click',()=>{
-  if(!soundOn){showToast(PlanifyI18n.t('focus.soundPreviewOff'));return;}
-  if(soundVolume<=0){showToast(PlanifyI18n.t('focus.volumeZero'));return;}
+  if(!soundOn){showToast(TempoI18n.t('focus.soundPreviewOff'));return;}
+  if(soundVolume<=0){showToast(TempoI18n.t('focus.volumeZero'));return;}
   playCue(activeCue()); // preview always obeys the user's explicit click, even in quiet hours
 });
 
@@ -1412,12 +1412,12 @@ function syncQuietUI(){
   if(quietEnabledEl)quietEnabledEl.checked=quietOn;
   if(quietStartEl)quietStartEl.value=quietStart;
   if(quietEndEl)quietEndEl.value=quietEnd;
-  if(quietHintEl)quietHintEl.textContent=quietOn?PlanifyI18n.t('focus.quietSilent',{from:quietStart,to:quietEnd}):PlanifyI18n.t('focus.quietNone');
+  if(quietHintEl)quietHintEl.textContent=quietOn?TempoI18n.t('focus.quietSilent',{from:quietStart,to:quietEnd}):TempoI18n.t('focus.quietNone');
 }
 syncQuietUI();
 if(quietEnabledEl)quietEnabledEl.addEventListener('change',()=>{
   quietOn=quietEnabledEl.checked;
-  store.set('planify.sound.quiet.on',quietOn?'1':'0');
+  store.set('tempo.sound.quiet.on',quietOn?'1':'0');
   syncQuietUI();
   showToast(quietOn?`Quiet hours on — silent ${quietStart}–${quietEnd}`:'Quiet hours off');
 });
@@ -1426,10 +1426,10 @@ if(quietEnabledEl)quietEnabledEl.addEventListener('change',()=>{
   if(!/^\d{1,2}:\d{2}$/.test(quietStartEl.value)||!/^\d{1,2}:\d{2}$/.test(quietEndEl.value))return;
   quietStart=quietStartEl.value;
   quietEnd=quietEndEl.value;
-  store.set('planify.sound.quiet.start',quietStart);
-  store.set('planify.sound.quiet.end',quietEnd);
+  store.set('tempo.sound.quiet.start',quietStart);
+  store.set('tempo.sound.quiet.end',quietEnd);
   syncQuietUI();
-  if(quietOn)showToast(PlanifyI18n.t('focus.quietNow',{from:quietStart,to:quietEnd}));
+  if(quietOn)showToast(TempoI18n.t('focus.quietNow',{from:quietStart,to:quietEnd}));
 }));
 
 /* ---------- Focus timer (pomodoro) ---------- */
@@ -1474,10 +1474,10 @@ function finishSession(){
   if(timerMode==='focus'){
     focusSessions++;
     addFocusMins(25);
-    showToast(PlanifyI18n.t('focus.blockComplete',{mins:25}));
+    showToast(TempoI18n.t('focus.blockComplete',{mins:25}));
     timerMode='break';
   }else{
-    showToast(PlanifyI18n.t('focus.breakOver'));
+    showToast(TempoI18n.t('focus.breakOver'));
     timerMode='focus';
   }
   timerLeft=TIMER_DURATIONS[timerMode];
@@ -1625,8 +1625,8 @@ function completeZen(){
   }
   document.querySelector('#zen-stage').hidden=true;
   document.querySelector('#zen-done').hidden=false;
-  document.querySelector('#zen-done-sub').textContent=`${PlanifyI18n.t('focus.added',{mins})}${task?` “${task.title}” completed.`:''}`;
-  const pending={message:PlanifyI18n.t('focus.blockComplete',{mins}),undo};
+  document.querySelector('#zen-done-sub').textContent=`${TempoI18n.t('focus.added',{mins})}${task?` “${task.title}” completed.`:''}`;
+  const pending={message:TempoI18n.t('focus.blockComplete',{mins}),undo};
   setTimeout(()=>{
     if(zen.phase!=='done')return;
     closeZen();
@@ -1636,7 +1636,7 @@ function completeZen(){
 function resetLeaveButton(){
   const btn=document.querySelector('#zen-leave');
   btn.classList.remove('danger');
-  btn.textContent=PlanifyI18n.t('zen.leave');
+  btn.textContent=TempoI18n.t('zen.leave');
 }
 function leaveZenNow(){
   const task=zen.task;
@@ -1644,9 +1644,9 @@ function leaveZenNow(){
   if(task&&task.status!=='Completed'){
     task.status='In progress';
     renderTasks();
-    showToast(PlanifyI18n.t('focus.endedEarly',{title:task.title}));
+    showToast(TempoI18n.t('focus.endedEarly',{title:task.title}));
   }else{
-    showToast(PlanifyI18n.t('focus.endedEarlyPlain'));
+    showToast(TempoI18n.t('focus.endedEarlyPlain'));
   }
 }
 function closeZen(){
@@ -1664,7 +1664,7 @@ document.querySelector('#zen-leave').addEventListener('click',()=>{
     zen.confirmLeave=true;
     const btn=document.querySelector('#zen-leave');
     btn.classList.add('danger');
-    btn.textContent=PlanifyI18n.t('zen.confirmInProgress');
+    btn.textContent=TempoI18n.t('zen.confirmInProgress');
     zen.confirmTimer=setTimeout(()=>{zen.confirmLeave=false;resetLeaveButton();},4000);
     return;
   }

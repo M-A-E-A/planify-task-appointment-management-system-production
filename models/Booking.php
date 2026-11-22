@@ -1,10 +1,10 @@
 <?php
-// PLANIFY — booking data access (Phase 3 slice 1).
+// TEMPO — booking data access (Phase 3 slice 1).
 declare(strict_types=1);
 
-function planify_slot_find(int $slotId, int $tenantId): ?array
+function tempo_slot_find(int $slotId, int $tenantId): ?array
 {
-    $stmt = planify_db()->prepare(
+    $stmt = tempo_db()->prepare(
         'SELECT * FROM slots WHERE id = ? AND tenant_id = ? LIMIT 1'
     );
     $stmt->execute([$slotId, $tenantId]);
@@ -12,14 +12,14 @@ function planify_slot_find(int $slotId, int $tenantId): ?array
     return $row === false ? null : $row;
 }
 
-function planify_booking_create(array $data): array
+function tempo_booking_create(array $data): array
 {
-    $pdo = planify_db();
+    $pdo = tempo_db();
     $pdo->beginTransaction();
     try {
         // Row locking for capacity check (MySQL/MariaDB); SQLite ignores the syntax path differences via driver flag.
         $slotSql = 'SELECT * FROM slots WHERE id = ?';
-        if (strtolower((string) getenv('PLANIFY_DB_DRIVER')) === 'mysql') {
+        if (strtolower((string) getenv('TEMPO_DB_DRIVER')) === 'mysql') {
             $slotSql .= ' FOR UPDATE';
         }
         $stmt = $pdo->prepare($slotSql);
@@ -66,9 +66,9 @@ function planify_booking_create(array $data): array
     }
 }
 
-function planify_booking_cancel(int $bookingId, int $tenantId, int $userId): bool
+function tempo_booking_cancel(int $bookingId, int $tenantId, int $userId): bool
 {
-    $stmt = planify_db()->prepare(
+    $stmt = tempo_db()->prepare(
         'SELECT * FROM bookings WHERE id = ? AND tenant_id = ? AND student_user_id = ? LIMIT 1'
     );
     $stmt->execute([$bookingId, $tenantId, $userId]);
@@ -76,15 +76,15 @@ function planify_booking_cancel(int $bookingId, int $tenantId, int $userId): boo
     if ($row === false) {
         return false;
     }
-    $upd = planify_db()->prepare('UPDATE bookings SET status = \'cancelled\', updated_at = datetime(\'now\') WHERE id = ?');
+    $upd = tempo_db()->prepare('UPDATE bookings SET status = \'cancelled\', updated_at = datetime(\'now\') WHERE id = ?');
     $upd->execute([$bookingId]);
     return true;
 }
 
-function planify_slots_generate(int $tenantId, int $teacherUserId, string $from, string $to): array
+function tempo_slots_generate(int $tenantId, int $teacherUserId, string $from, string $to): array
 {
-    $rules = planify_availability_rules($tenantId, $teacherUserId);
-    $exceptions = planify_availability_exceptions($tenantId, $teacherUserId);
+    $rules = tempo_availability_rules($tenantId, $teacherUserId);
+    $exceptions = tempo_availability_exceptions($tenantId, $teacherUserId);
     $created = 0;
     $cursor = new DateTimeImmutable($from);
     $end = new DateTimeImmutable($to);
@@ -110,12 +110,12 @@ function planify_slots_generate(int $tenantId, int $teacherUserId, string $from,
             $fmt = static fn (int $mins): string => sprintf('%02d:%02d', intdiv($mins, 60), $mins % 60);
             $slotStart = $iso . 'T' . $fmt($startMin);
             $slotEnd = $iso . 'T' . $fmt($endMin);
-            $exists = planify_db()->prepare('SELECT id FROM slots WHERE tenant_id = ? AND teacher_user_id = ? AND date = ? AND start_min = ? LIMIT 1');
+            $exists = tempo_db()->prepare('SELECT id FROM slots WHERE tenant_id = ? AND teacher_user_id = ? AND date = ? AND start_min = ? LIMIT 1');
             $exists->execute([$tenantId, $teacherUserId, $iso, $startMin]);
             if ($exists->fetch() !== false) {
                 continue;
             }
-            $ins = planify_db()->prepare(
+            $ins = tempo_db()->prepare(
                 'INSERT INTO slots (tenant_id, teacher_user_id, date, start_min, end_min, capacity, status, created_at, updated_at)
                  VALUES (?, ?, ?, ?, ?, 1, \'open\', datetime(\'now\'), datetime(\'now\'))'
             );

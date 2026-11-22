@@ -1,4 +1,4 @@
-# PLANIFY — Runbook (Phase 5, slices 2–6)
+# TEMPO — Runbook (Phase 5, slices 2–6)
 
 - **Audience:** [DEV] / on-call engineer. **Status:** living document — **delivered** (Phase 5 slice 2); closure prep (Phase 5 slice 6).
 
@@ -26,8 +26,8 @@
 
 ## 4. Backup & restore
 
-- MariaDB: `docker compose exec db mysqldump -u root -p"$MARIADB_ROOT_PASSWORD" planify > planify-backup-$(date +%F).sql` (or volume snapshot of `db_data`).
-- SQLite (dev/local): copy `storage/planify.db`.
+- MariaDB: `docker compose exec db mysqldump -u root -p"$MARIADB_ROOT_PASSWORD" tempo > tempo-backup-$(date +%F).sql` (or volume snapshot of `db_data`).
+- SQLite (dev/local): copy `storage/tempo.db`.
 - Restore: stop stack → restore DB volume/file → `php scripts/migrate.php up` → verify.
 
 ### Restore drill (Phase 5 closure prep)

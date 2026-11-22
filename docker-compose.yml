@@ -6,20 +6,20 @@ services:
     depends_on:
       - db
     environment:
-      PLANIFY_APP_ENV: production
-      PLANIFY_DB_DRIVER: mysql
-      PLANIFY_DB_HOST: db
-      PLANIFY_DB_NAME: planify
-      PLANIFY_DB_USER: planify
-      PLANIFY_DB_PASS: planify
+      TEMPO_APP_ENV: production
+      TEMPO_DB_DRIVER: mysql
+      TEMPO_DB_HOST: db
+      TEMPO_DB_NAME: tempo
+      TEMPO_DB_USER: tempo
+      TEMPO_DB_PASS: tempo
   db:
     image: mariadb:11
     restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: root
-      MARIADB_DATABASE: planify
-      MARIADB_USER: planify
-      MARIADB_PASSWORD: planify
+      MARIADB_DATABASE: tempo
+      MARIADB_USER: tempo
+      MARIADB_PASSWORD: tempo
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:

@@ -9,7 +9,7 @@ WORKDIR /var/www/html
 
 COPY . /var/www/html
 
-RUN touch /var/www/html/storage/planify.db
+RUN touch /var/www/html/storage/tempo.db
 
 EXPOSE 9000
 

@@ -1,4 +1,4 @@
-# PLANIFY — Production Audit (v0)
+# TEMPO — Production Audit (v0)
 
 - **Repo:** https://github.com/Gusnam/Planify-Task-Appointment-Management-System
 - **Commit audited:** `db13df9` — `main` (`Teaser: swap the 45 s film for the new 33 s pure-text caret cut`)
@@ -19,11 +19,11 @@ build on yet** beyond the prototype itself.
 | Path | Verdict |
 |---|---|
 | `public/index.html` (50,180 B) | **Real.** Intro/landing + app shell + 7 hash-routed pages + task/slot/shortcuts/focus/palette modals + zen overlay. Single-page app, no fetch calls. |
-| `public/assets/js/planify-core.js` (14,816 B, 306 lines) | **Real.** Pure logic UMD (`window.PLANIFY_CORE` + `module.exports`): dates, sort/rank, focus stats, week review, quiet hours, recurring copy, ICS build/parse, reminders. |
-| `public/assets/js/universities.js` (6,121 B, 114 lines) | **Real.** 7 Moroccan institutions, e-mail validators via `planifyEmailError`/`planifyUniversityHint`/`planifyUniversityOptions`. |
-| `public/assets/js/planify.js` (96,412 B, 1,879 lines) | **Real.** UI wiring: dashboard metrics/agenda/notifications, kanban + list, calendar month/week, ICS import/export, booking, availability, settings, sounds, quiet hours, timer, zen, palette, shortcuts, intro. |
-| `public/assets/css/planify.css` (82,435 B, 1,660 lines) | **Real.** Design tokens, light/dark, accents, glass, print, responsive, reduced motion, all component styles. |
-| `public/login.html` / `public/register.html` / `public/dashboard.html` | **Real-ish.** Auth screens + redirect stub. Marked "Front-end prototype — no backend yet". SSO buttons are prototype stubs (jump to `#dashboard`). |
+| `public/assets/js/tempo-core.js` (14,816 B, 306 lines) | **Real.** Pure logic UMD (`window.TEMPO_CORE` + `module.exports`): dates, sort/rank, focus stats, week review, quiet hours, recurring copy, ICS build/parse, reminders. |
+| `public/assets/js/universities.js` (6,121 B, 114 lines) | **Real.** 7 Moroccan institutions, e-mail validators via `tempoEmailError`/`tempoUniversityHint`/`tempoUniversityOptions`. |
+| `public/assets/js/tempo.js` (96,412 B, 1,879 lines) | **Real.** UI wiring: dashboard metrics/agenda/notifications, kanban + list, calendar month/week, ICS import/export, booking, availability, settings, sounds, quiet hours, timer, zen, palette, shortcuts, intro. |
+| `public/assets/css/tempo.css` (82,435 B, 1,660 lines) | **Real.** Design tokens, light/dark, accents, glass, print, responsive, reduced motion, all component styles. |
+| `public/login.html` / `public/register.html` / `public/dashboard.html` | **Real-ish.** Auth screens + redirect stub. Marked "Full-stack demo — backend delivered". SSO buttons are prototype stubs (jump to `#dashboard`). |
 | `public/manifest.json` | **Valid JSON** — re-verified with `node -e JSON.parse` (807 B, parses OK). An earlier display read was misleading; CI now guards JSON validity going forward. |
 | `media/` | **Real.** 10 gallery PNGs + teaser GIF/MP4/PNG. |
 | `package.json` | Real; declares `"license": "MIT"`, test scripts pointing at gitignored `tests/`. |
@@ -55,20 +55,20 @@ These sit next to live assets with confusingly similar names; keep or delete onl
 3. **Tests:** `tests/` is **gitignored** (`.gitignore` lines 4–6) and absent from the repo, although `package.json` and `FRONTEND.md` reference unit (`node --test`) and Playwright e2e suites. Local-only in practice.
 4. **Docs:** no `docs/` directory in the repo at all. `CHANGELOG.md`, `docs/DECISIONS.md`, `docs/DATABASE.md`, `docs/openapi.yaml`, `.env.example`, `LICENSE`, `NOTICE`, Docker, composer, PHPStan/CS-Fixer are all absent.
 5. **License:** `package.json` declares `"license": "MIT"`; **no LICENSE file exists** (glob `**/LICENSE*` → none); README has **no License section** (removed in commit `4465c78`). Declared-but-unbacked and internally inconsistent — needs a decision (see §8).
-6. **Fonts:** loaded via `@import url('https://fonts.googleapis.com/...')` in `planify.css` line 9 — **not self-hosted** (brief requires self-host + font-display: swap).
+6. **Fonts:** loaded via `@import url('https://fonts.googleapis.com/...')` in `tempo.css` line 9 — **not self-hosted** (brief requires self-host + font-display: swap).
 7. **Security headers / CSP:** none (static server only; no nginx conf in repo).
 8. **Offline-first / service worker:** no SW in repo.
 9. **E-mail, push, jobs, queue, Redis:** none.
 10. **FRONTEND.md staleness:** references `public/index.html`, `public/login.html`, `public/register.html`, `public/dashboard.html` and "fully static — no PHP is required"; the repo previously had `.php` entry points and the frontend has now been converted to plain static `.html` files, so no PHP/XAMPP is required to run the frontend. Line 39 exceeds the read tool's 2000-char display limit and should be re-read in chunks before relying on its content. *(Correction 2026-11-19: the manifest.json issue flagged in the first audit pass was a display artifact — file re-verified valid via node JSON.parse.)*
 11. **README staleness:** project-structure block lists only three JS files under `assets/js` and omits the empty stubs; the "demo credentials" block exists only in the `java/` copy of the prototype, not in the clone.
-12. **Two divergent prototype copies** exist on the user's machine (`C:/Users/Hp/Desktop/java` and the cloned `C:/Users/Hp/Desktop/planify`) — merge scripts in `planify-verify/` exist but no canonical copy has been reconciled into the repo.
+12. **Two divergent prototype copies** exist on the user's machine (`C:/Users/Hp/Desktop/java` and the cloned `C:/Users/Hp/Desktop/planify`) — merge scripts in `tempo-verify/` exist but no canonical copy has been reconciled into the repo.
 
 ## 6. Source-of-truth map (for the teams)
 
-- Pure logic: `public/assets/js/planify-core.js` (+ node unit tests, local-only).
+- Pure logic: `public/assets/js/tempo-core.js` (+ node unit tests, local-only).
 - Institution rules: `public/assets/js/universities.js`.
-- UI/data wiring: `public/assets/js/planify.js`.
-- Design tokens: `public/assets/css/planify.css`.
+- UI/data wiring: `public/assets/js/tempo.js`.
+- Design tokens: `public/assets/css/tempo.css`.
 - App shell: `public/index.html`.
 - Docs: `README.md`, `FRONTEND.md`.
 

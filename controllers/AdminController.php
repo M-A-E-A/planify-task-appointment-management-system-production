@@ -1,5 +1,5 @@
 <?php
-// PLANIFY — admin controller (Phase 3 slice 5): platform admin console backend.
+// TEMPO — admin controller (Phase 3 slice 5): platform admin console backend.
 // Admin-gated cross-tenant stats. Full admin console surface (user management,
 // feature flags, audit export) arrives in later slices.
 declare(strict_types=1);
@@ -7,23 +7,23 @@ declare(strict_types=1);
 function admin_stats(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    if (!planify_user_has_role($userId, 'admin')) {
+    if (!tempo_user_has_role($userId, 'admin')) {
         return ['status' => 'error', 'error' => 'Admin role required.'];
     }
-    $tenants = planify_db()->prepare('SELECT * FROM tenants ORDER BY id');
+    $tenants = tempo_db()->prepare('SELECT * FROM tenants ORDER BY id');
     $tenants->execute();
     $tenantsList = $tenants->fetchAll();
     $out = [];
     foreach ($tenantsList as $t) {
         $tid = (int) $t['id'];
-        $usersStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM users WHERE tenant_id = ?');
+        $usersStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM users WHERE tenant_id = ?');
         $usersStmt->execute([$tid]);
         $userCount = (int) $usersStmt->fetch()['c'];
-        $tasksStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND deleted_at IS NULL');
+        $tasksStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND deleted_at IS NULL');
         $tasksStmt->execute([$tid]);
         $taskCount = (int) $tasksStmt->fetch()['c'];
         $out[] = [
@@ -43,25 +43,25 @@ function admin_stats(array $input): array
 function admin_tenant(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    if (!planify_user_has_role($userId, 'admin')) {
+    if (!tempo_user_has_role($userId, 'admin')) {
         return ['status' => 'error', 'error' => 'Admin role required.'];
     }
     $tenantId = (int) ($input['tenant_id'] ?? 0);
     if ($tenantId <= 0) {
         return ['status' => 'error', 'error' => 'tenant_id is required.'];
     }
-    $tenant = planify_tenant_by_id($tenantId);
+    $tenant = tempo_tenant_by_id($tenantId);
     if ($tenant === null) {
         return ['status' => 'error', 'error' => 'Tenant not found.'];
     }
-    $usersStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM users WHERE tenant_id = ?');
+    $usersStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM users WHERE tenant_id = ?');
     $usersStmt->execute([$tenantId]);
     $userCount = (int) $usersStmt->fetch()['c'];
-    $tasksStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND deleted_at IS NULL');
+    $tasksStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND deleted_at IS NULL');
     $tasksStmt->execute([$tenantId]);
     $taskCount = (int) $tasksStmt->fetch()['c'];
     $brandingRaw = $tenant['branding'] ?? null;
@@ -91,18 +91,18 @@ function admin_tenant(array $input): array
 function admin_tenant_update(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    if (!planify_user_has_role($userId, 'admin')) {
+    if (!tempo_user_has_role($userId, 'admin')) {
         return ['status' => 'error', 'error' => 'Admin role required.'];
     }
     $tenantId = (int) ($input['tenant_id'] ?? 0);
     if ($tenantId <= 0) {
         return ['status' => 'error', 'error' => 'tenant_id is required.'];
     }
-    $tenant = planify_tenant_by_id($tenantId);
+    $tenant = tempo_tenant_by_id($tenantId);
     if ($tenant === null) {
         return ['status' => 'error', 'error' => 'Tenant not found.'];
     }
@@ -132,14 +132,14 @@ function admin_tenant_update(array $input): array
     }
     $customDomain = array_key_exists('custom_domain', $input) ? trim((string) $input['custom_domain']) : (string) ($tenant['custom_domain'] ?? '');
     $customDomain = $customDomain === '' ? null : $customDomain;
-    $stmt = planify_db()->prepare('UPDATE tenants SET branding = ?, custom_domain = ?, limits = ?, updated_at = datetime(\'now\') WHERE id = ?');
+    $stmt = tempo_db()->prepare('UPDATE tenants SET branding = ?, custom_domain = ?, limits = ?, updated_at = datetime(\'now\') WHERE id = ?');
     $stmt->execute([
         $brandingJson,
         $customDomain,
         $limitsJson,
         $tenantId,
     ]);
-    $updated = planify_tenant_by_id($tenantId);
+    $updated = tempo_tenant_by_id($tenantId);
     if ($updated === null) {
         return ['status' => 'error', 'error' => 'Tenant not found.'];
     }
@@ -165,32 +165,32 @@ function admin_tenant_update(array $input): array
 function admin_analytics(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    if (!planify_user_has_role($userId, 'admin')) {
+    if (!tempo_user_has_role($userId, 'admin')) {
         return ['status' => 'error', 'error' => 'Admin role required.'];
     }
-    $tenants = planify_db()->prepare('SELECT * FROM tenants ORDER BY id');
+    $tenants = tempo_db()->prepare('SELECT * FROM tenants ORDER BY id');
     $tenants->execute();
     $tenantsList = $tenants->fetchAll();
     $out = [];
     foreach ($tenantsList as $t) {
         $tid = (int) $t['id'];
-        $usersStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM users WHERE tenant_id = ?');
+        $usersStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM users WHERE tenant_id = ?');
         $usersStmt->execute([$tid]);
         $userCount = (int) $usersStmt->fetch()['c'];
-        $tasksStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND deleted_at IS NULL');
+        $tasksStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND deleted_at IS NULL');
         $tasksStmt->execute([$tid]);
         $taskCount = (int) $tasksStmt->fetch()['c'];
-        $tasksDoneStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND deleted_at IS NULL AND status = \'completed\'');
+        $tasksDoneStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM tasks WHERE tenant_id = ? AND deleted_at IS NULL AND status = \'completed\'');
         $tasksDoneStmt->execute([$tid]);
         $taskDoneCount = (int) $tasksDoneStmt->fetch()['c'];
-        $bookingsStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM bookings WHERE tenant_id = ? AND deleted_at IS NULL');
+        $bookingsStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM bookings WHERE tenant_id = ? AND deleted_at IS NULL');
         $bookingsStmt->execute([$tid]);
         $bookingCount = (int) $bookingsStmt->fetch()['c'];
-        $cancelledStmt = planify_db()->prepare('SELECT COUNT(*) AS c FROM bookings WHERE tenant_id = ? AND deleted_at IS NULL AND status = \'cancelled\'');
+        $cancelledStmt = tempo_db()->prepare('SELECT COUNT(*) AS c FROM bookings WHERE tenant_id = ? AND deleted_at IS NULL AND status = \'cancelled\'');
         $cancelledStmt->execute([$tid]);
         $cancelledCount = (int) $cancelledStmt->fetch()['c'];
         $out[] = [
@@ -214,18 +214,18 @@ function admin_analytics(array $input): array
 function admin_exports(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    if (!planify_user_has_role($userId, 'admin')) {
+    if (!tempo_user_has_role($userId, 'admin')) {
         return ['status' => 'error', 'error' => 'Admin role required.'];
     }
     $tenantId = (int) ($input['tenant_id'] ?? 0);
     if ($tenantId <= 0) {
         return ['status' => 'error', 'error' => 'tenant_id is required.'];
     }
-    $stmt = planify_db()->prepare('SELECT * FROM data_exports WHERE tenant_id = ? ORDER BY id DESC');
+    $stmt = tempo_db()->prepare('SELECT * FROM data_exports WHERE tenant_id = ? ORDER BY id DESC');
     $stmt->execute([$tenantId]);
     $rows = $stmt->fetchAll();
     $out = [];
@@ -247,11 +247,11 @@ function admin_exports(array $input): array
 function admin_export_create(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    if (!planify_user_has_role($userId, 'admin')) {
+    if (!tempo_user_has_role($userId, 'admin')) {
         return ['status' => 'error', 'error' => 'Admin role required.'];
     }
     $tenantId = (int) ($input['tenant_id'] ?? 0);
@@ -263,10 +263,10 @@ function admin_export_create(array $input): array
         return ['status' => 'error', 'error' => 'format must be json or csv.'];
     }
     $reqUserId = (int) ($input['requested_by'] ?? $userId);
-    $stmt = planify_db()->prepare('INSERT INTO data_exports (tenant_id, requested_by, format, status, created_at, updated_at) VALUES (?, ?, ?, \'queued\', datetime(\'now\'), datetime(\'now\'))');
+    $stmt = tempo_db()->prepare('INSERT INTO data_exports (tenant_id, requested_by, format, status, created_at, updated_at) VALUES (?, ?, ?, \'queued\', datetime(\'now\'), datetime(\'now\'))');
     $stmt->execute([$tenantId, $reqUserId, $format]);
     return ['status' => 'ok', 'export' => [
-        'id' => (int) planify_db()->lastInsertId(),
+        'id' => (int) tempo_db()->lastInsertId(),
         'tenant_id' => (string) $tenantId,
         'requested_by' => $reqUserId,
         'format' => $format,
@@ -277,11 +277,11 @@ function admin_export_create(array $input): array
 function admin_deletion_create(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    if (!planify_user_has_role($userId, 'admin')) {
+    if (!tempo_user_has_role($userId, 'admin')) {
         return ['status' => 'error', 'error' => 'Admin role required.'];
     }
     $tenantId = (int) ($input['tenant_id'] ?? 0);
@@ -289,7 +289,7 @@ function admin_deletion_create(array $input): array
         return ['status' => 'error', 'error' => 'tenant_id is required.'];
     }
     $reason = isset($input['reason']) ? (string) $input['reason'] : null;
-    $stmt = planify_db()->prepare('INSERT INTO deletion_requests (tenant_id, requested_by, reason, status, created_at, updated_at) VALUES (?, ?, ?, \'pending\', datetime(\'now\'), datetime(\'now\'))');
+    $stmt = tempo_db()->prepare('INSERT INTO deletion_requests (tenant_id, requested_by, reason, status, created_at, updated_at) VALUES (?, ?, ?, \'pending\', datetime(\'now\'), datetime(\'now\'))');
     $stmt->execute([$tenantId, $userId, $reason]);
     return ['status' => 'ok', 'deletion_request' => [
         'tenant_id' => (string) $tenantId,

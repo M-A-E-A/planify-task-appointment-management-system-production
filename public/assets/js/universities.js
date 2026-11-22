@@ -1,5 +1,5 @@
 /* ============================================================
-   PLANIFY — Moroccan university student-email formats
+   TEMPO — Moroccan university student-email formats
    ------------------------------------------------------------
    One entry per institution; the UI reads this list for the
    University select on Profile & Settings and on the auth pages.
@@ -100,11 +100,11 @@
   }
 
   var root = typeof window !== 'undefined' ? window : globalThis;
-  root.PLANIFY_UNIVERSITIES = UNIVERSITIES;
-  root.planifyUniversityFind = find;
-  root.planifyEmailError = emailError;
-  root.planifyUniversityOptions = optionsHTML;
-  root.planifyUniversityHint = hint;
+  root.TEMPO_UNIVERSITIES = UNIVERSITIES;
+  root.tempoUniversityFind = find;
+  root.tempoEmailError = emailError;
+  root.tempoUniversityOptions = optionsHTML;
+  root.tempoUniversityHint = hint;
   if (typeof module === 'object' && module.exports) {
     module.exports = {
       UNIVERSITIES: UNIVERSITIES, find: find, emailError: emailError,

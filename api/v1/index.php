@@ -1,5 +1,5 @@
 <?php
-// PLANIFY — JSON REST front controller (Phase 1 backend slice; Phase 2 task surface).
+// TEMPO — JSON REST front controller (Phase 1 backend slice; Phase 2 task surface).
 // Minimal /api/v1 dispatcher. Exposes auth + task + booking + availability +
 // notification + admin surfaces today; later slices add events, sync, insights.
 declare(strict_types=1);
@@ -27,7 +27,7 @@ require_once __DIR__ . '/../../controllers/AvailabilityController.php';
 require_once __DIR__ . '/../../controllers/NotificationController.php';
 require_once __DIR__ . '/../../controllers/AdminController.php';
 
-function planify_api_json(int $code, array $payload): void
+function tempo_api_json(int $code, array $payload): void
 {
     http_response_code($code);
     echo json_encode($payload);
@@ -89,7 +89,7 @@ switch ("$method::$resource::$action") {
         if ($response['status'] === 'ok') {
             http_response_code(200);
             header('Content-Type: text/calendar; charset=utf-8');
-            header('Content-Disposition: attachment; filename="planify-tasks.ics"');
+            header('Content-Disposition: attachment; filename="tempo-tasks.ics"');
             echo (string) $response['ics'];
             exit;
         }
@@ -176,4 +176,4 @@ switch ("$method::$resource::$action") {
         $code = $response['status'] === 'ok' ? 200 : 400;
         break;
 }
-planify_api_json($code, $response);
+tempo_api_json($code, $response);

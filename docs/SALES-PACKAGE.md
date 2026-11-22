@@ -1,10 +1,10 @@
-# PLANIFY — Sales Package (Phase 5, slices 3–6)
+# TEMPO — Sales Package (Phase 5, slices 3–6)
 
 - **Status:** living document — **delivered** (Phase 5 slices 3–6: sales package, handover closure, final handover acceptance prep, restore drill sign-off prep).
 
 ## 1. Positioning
 
-Planify is a B2B2C university product: a task & appointment management system for
+Tempo is a B2B2C university product: a task & appointment management system for
 student groups, delivered white-label per tenant (institution) with SSO, admin
 analytics, and data residency.
 

@@ -1,31 +1,31 @@
 <?php
-// PLANIFY — database access layer (foundation, Phase 1)
+// TEMPO — database access layer (foundation, Phase 1)
 // PDO singleton + migration runner. SQLite for local dev, MySQL/MariaDB in
 // production (same code path; only the DSN differs). No ORM, prepared statements
 // only — see docs/DATABASE.md.
 
 declare(strict_types=1);
 
-const PLANIFY_MIGRATIONS_TABLE = 'schema_migrations';
+const TEMPO_MIGRATIONS_TABLE = 'schema_migrations';
 
-function planify_db(): PDO
+function tempo_db(): PDO
 {
     static $pdo = null;
     if ($pdo instanceof PDO) {
         return $pdo;
     }
-    $driver = strtolower((string) getenv('PLANIFY_DB_DRIVER'));
+    $driver = strtolower((string) getenv('TEMPO_DB_DRIVER'));
     if ($driver === 'mysql') {
         $dsn = sprintf(
             'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
-            (string) getenv('PLANIFY_DB_HOST'),
-            (int) getenv('PLANIFY_DB_PORT'),
-            (string) getenv('PLANIFY_DB_NAME')
+            (string) getenv('TEMPO_DB_HOST'),
+            (int) getenv('TEMPO_DB_PORT'),
+            (string) getenv('TEMPO_DB_NAME')
         );
         $pdo = new PDO(
             $dsn,
-            (string) getenv('PLANIFY_DB_USER'),
-            (string) getenv('PLANIFY_DB_PASS'),
+            (string) getenv('TEMPO_DB_USER'),
+            (string) getenv('TEMPO_DB_PASS'),
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -34,17 +34,17 @@ function planify_db(): PDO
         );
         return $pdo;
     }
-    $path = (string) getenv('PLANIFY_DB_SQLITE') ?: __DIR__ . '/../storage/planify.db';
+    $path = (string) getenv('TEMPO_DB_SQLITE') ?: __DIR__ . '/../storage/tempo.db';
     $pdo = new PDO('sqlite:' . $path);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     return $pdo;
 }
 
-function planify_migration_versions(): array
+function tempo_migration_versions(): array
 {
-    $stmt = planify_db()->prepare(
-        'SELECT version FROM ' . PLANIFY_MIGRATIONS_TABLE . ' ORDER BY version'
+    $stmt = tempo_db()->prepare(
+        'SELECT version FROM ' . TEMPO_MIGRATIONS_TABLE . ' ORDER BY version'
     );
     $stmt->execute();
     $out = [];
@@ -54,15 +54,15 @@ function planify_migration_versions(): array
     return $out;
 }
 
-function planify_migrate(string $direction = 'up'): array
+function tempo_migrate(string $direction = 'up'): array
 {
-    $pdo = planify_db();
+    $pdo = tempo_db();
     $pdo->exec(
-        'CREATE TABLE IF NOT EXISTS ' . PLANIFY_MIGRATIONS_TABLE . ' ('
+        'CREATE TABLE IF NOT EXISTS ' . TEMPO_MIGRATIONS_TABLE . ' ('
         . 'version VARCHAR(32) NOT NULL PRIMARY KEY, '
         . 'applied_at DATETIME NOT NULL)'
     );
-    $applied = planify_migration_versions();
+    $applied = tempo_migration_versions();
     if ($direction === 'up') {
         $ran = [];
         foreach (glob(__DIR__ . '/../migrations/*.sql') ?: [] as $file) {
@@ -74,7 +74,7 @@ function planify_migrate(string $direction = 'up'): array
             $pdo->exec((string) file_get_contents($file));
             $pdo->exec('COMMIT');
             $pdo->prepare(
-                'INSERT INTO ' . PLANIFY_MIGRATIONS_TABLE . ' (version, applied_at) VALUES (?, datetime(\'now\'))'
+                'INSERT INTO ' . TEMPO_MIGRATIONS_TABLE . ' (version, applied_at) VALUES (?, datetime(\'now\'))'
             )->execute([$version]);
             $ran[] = $version;
         }
@@ -89,7 +89,7 @@ function planify_migrate(string $direction = 'up'): array
         $pdo->exec('START TRANSACTION');
         $pdo->exec((string) file_get_contents($downFile));
         $pdo->exec('COMMIT');
-        $pdo->prepare('DELETE FROM ' . PLANIFY_MIGRATIONS_TABLE . ' WHERE version = ?')->execute([$version]);
+        $pdo->prepare('DELETE FROM ' . TEMPO_MIGRATIONS_TABLE . ' WHERE version = ?')->execute([$version]);
         $ran[] = $version;
     }
     return $ran;

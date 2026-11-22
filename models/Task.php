@@ -1,10 +1,10 @@
 <?php
-// PLANIFY — task data access (Phase 2 slice 2 + slice 3).
+// TEMPO — task data access (Phase 2 slice 2 + slice 3).
 declare(strict_types=1);
 
-function planify_task_find_open(int $tenantId, int $userId): array
+function tempo_task_find_open(int $tenantId, int $userId): array
 {
-    $stmt = planify_db()->prepare(
+    $stmt = tempo_db()->prepare(
         'SELECT * FROM tasks
          WHERE tenant_id = ? AND user_id = ? AND deleted_at IS NULL AND status != \'Completed\'
          ORDER BY updated_at DESC'
@@ -13,9 +13,9 @@ function planify_task_find_open(int $tenantId, int $userId): array
     return $stmt->fetchAll();
 }
 
-function planify_task_find(int $taskId, int $tenantId, int $userId): ?array
+function tempo_task_find(int $taskId, int $tenantId, int $userId): ?array
 {
-    $stmt = planify_db()->prepare(
+    $stmt = tempo_db()->prepare(
         'SELECT * FROM tasks WHERE id = ? AND tenant_id = ? AND user_id = ? LIMIT 1'
     );
     $stmt->execute([$taskId, $tenantId, $userId]);
@@ -23,9 +23,9 @@ function planify_task_find(int $taskId, int $tenantId, int $userId): ?array
     return $row === false ? null : $row;
 }
 
-function planify_task_create(array $data): int
+function tempo_task_create(array $data): int
 {
-    $stmt = planify_db()->prepare(
+    $stmt = tempo_db()->prepare(
         'INSERT INTO tasks (tenant_id, user_id, title, notes, status, priority, due_at, estimate_min, course_id, project_id, position, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime(\'now\'), datetime(\'now\'))'
     );
@@ -41,12 +41,12 @@ function planify_task_create(array $data): int
         $data['course_id'] ?? null,
         $data['project_id'] ?? null,
     ]);
-    return (int) planify_db()->lastInsertId();
+    return (int) tempo_db()->lastInsertId();
 }
 
-function planify_task_update(int $taskId, int $tenantId, int $userId, array $fields): ?array
+function tempo_task_update(int $taskId, int $tenantId, int $userId, array $fields): ?array
 {
-    $task = planify_task_find($taskId, $tenantId, $userId);
+    $task = tempo_task_find($taskId, $tenantId, $userId);
     if ($task === null) {
         return null;
     }
@@ -80,24 +80,24 @@ function planify_task_update(int $taskId, int $tenantId, int $userId, array $fie
         $vals[] = (int) $fields['estimate_min'];
     }
     $vals[] = $taskId;
-    $stmt = planify_db()->prepare('UPDATE tasks SET ' . implode(', ', $sets) . ' WHERE id = ?');
+    $stmt = tempo_db()->prepare('UPDATE tasks SET ' . implode(', ', $sets) . ' WHERE id = ?');
     $stmt->execute($vals);
-    return planify_task_find($taskId, $tenantId, $userId);
+    return tempo_task_find($taskId, $tenantId, $userId);
 }
 
-function planify_task_delete(int $taskId, int $tenantId, int $userId): bool
+function tempo_task_delete(int $taskId, int $tenantId, int $userId): bool
 {
-    if (planify_task_find($taskId, $tenantId, $userId) === null) {
+    if (tempo_task_find($taskId, $tenantId, $userId) === null) {
         return false;
     }
-    $stmt = planify_db()->prepare(
+    $stmt = tempo_db()->prepare(
         'UPDATE tasks SET deleted_at = datetime(\'now\'), updated_at = datetime(\'now\') WHERE id = ?'
     );
     $stmt->execute([$taskId]);
     return true;
 }
 
-function planify_task_bulk_create(int $tenantId, int $userId, array $rows): array
+function tempo_task_bulk_create(int $tenantId, int $userId, array $rows): array
 {
     $created = 0;
     $failed = [];
@@ -107,7 +107,7 @@ function planify_task_bulk_create(int $tenantId, int $userId, array $rows): arra
             $failed[] = ['error' => 'title is required'];
             continue;
         }
-        $taskId = planify_task_create([
+        $taskId = tempo_task_create([
             'tenant_id' => $tenantId,
             'user_id' => $userId,
             'title' => $title,

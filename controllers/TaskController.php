@@ -1,5 +1,5 @@
 <?php
-// PLANIFY — task controller (Phase 2: task persistence + write path for offline sync).
+// TEMPO — task controller (Phase 2: task persistence + write path for offline sync).
 // All task reads/writes resolve the caller from the session token; tenant scoping
 // always happens server-side via the resolved user context.
 declare(strict_types=1);
@@ -7,16 +7,16 @@ declare(strict_types=1);
 function task_list(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    $tenantId = planify_auth_tenant_id_for_user($userId);
+    $tenantId = tempo_auth_tenant_id_for_user($userId);
     if ($tenantId === null) {
         return ['status' => 'error', 'error' => 'Account context not found.'];
     }
-    $tasks = planify_task_find_open($tenantId, $userId);
-    $ranked = planify_core_rank_tasks($tasks, planify_core_today_iso());
+    $tasks = tempo_task_find_open($tenantId, $userId);
+    $ranked = tempo_core_rank_tasks($tasks, tempo_core_today_iso());
     $out = [];
     foreach ($ranked as $entry) {
         $t = $entry['task'];
@@ -31,7 +31,7 @@ function task_list(array $input): array
             'category' => (string) ($t['category'] ?? ''),
             'repeat' => (bool) ($t['repeat'] ?? false),
             'reason' => (string) $entry['reason'],
-            'chip' => planify_core_priority_chip((string) ($t['priority'] ?? '')),
+            'chip' => tempo_core_priority_chip((string) ($t['priority'] ?? '')),
         ];
     }
     return ['status' => 'ok', 'tasks' => $out];
@@ -40,11 +40,11 @@ function task_list(array $input): array
 function task_create(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    $tenantId = planify_auth_tenant_id_for_user($userId);
+    $tenantId = tempo_auth_tenant_id_for_user($userId);
     if ($tenantId === null) {
         return ['status' => 'error', 'error' => 'Account context not found.'];
     }
@@ -52,7 +52,7 @@ function task_create(array $input): array
     if ($title === '') {
         return ['status' => 'error', 'error' => 'title is required.'];
     }
-    $taskId = planify_task_create([
+    $taskId = tempo_task_create([
         'tenant_id' => $tenantId,
         'user_id' => $userId,
         'title' => $title,
@@ -70,11 +70,11 @@ function task_create(array $input): array
 function task_update(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    $tenantId = planify_auth_tenant_id_for_user($userId);
+    $tenantId = tempo_auth_tenant_id_for_user($userId);
     if ($tenantId === null) {
         return ['status' => 'error', 'error' => 'Account context not found.'];
     }
@@ -88,7 +88,7 @@ function task_update(array $input): array
             $fields[$k] = $input[$k];
         }
     }
-    $task = planify_task_update($taskId, $tenantId, $userId, $fields);
+    $task = tempo_task_update($taskId, $tenantId, $userId, $fields);
     if ($task === null) {
         return ['status' => 'error', 'error' => 'Task not found.'];
     }
@@ -104,11 +104,11 @@ function task_update(array $input): array
 function task_delete(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    $tenantId = planify_auth_tenant_id_for_user($userId);
+    $tenantId = tempo_auth_tenant_id_for_user($userId);
     if ($tenantId === null) {
         return ['status' => 'error', 'error' => 'Account context not found.'];
     }
@@ -116,7 +116,7 @@ function task_delete(array $input): array
     if ($taskId <= 0) {
         return ['status' => 'error', 'error' => 'task_id is required.'];
     }
-    if (!planify_task_delete($taskId, $tenantId, $userId)) {
+    if (!tempo_task_delete($taskId, $tenantId, $userId)) {
         return ['status' => 'error', 'error' => 'Task not found.'];
     }
     return ['status' => 'ok', 'deleted' => true];
@@ -125,11 +125,11 @@ function task_delete(array $input): array
 function task_import(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    $tenantId = planify_auth_tenant_id_for_user($userId);
+    $tenantId = tempo_auth_tenant_id_for_user($userId);
     if ($tenantId === null) {
         return ['status' => 'error', 'error' => 'Account context not found.'];
     }
@@ -137,22 +137,22 @@ function task_import(array $input): array
     if (!is_array($rows)) {
         return ['status' => 'error', 'error' => 'rows must be an array.'];
     }
-    $result = planify_task_bulk_create($tenantId, $userId, $rows);
+    $result = tempo_task_bulk_create($tenantId, $userId, $rows);
     return ['status' => 'ok', 'created' => (int) $result['created'], 'failed' => $result['failed']];
 }
 
 function task_ics(array $input): array
 {
     $token = (string) ($input['token'] ?? '');
-    $userId = planify_auth_validate_session($token);
+    $userId = tempo_auth_validate_session($token);
     if ($userId === null) {
         return ['status' => 'error', 'error' => 'Unauthorized.'];
     }
-    $tenantId = planify_auth_tenant_id_for_user($userId);
+    $tenantId = tempo_auth_tenant_id_for_user($userId);
     if ($tenantId === null) {
         return ['status' => 'error', 'error' => 'Account context not found.'];
     }
-    $tasks = planify_task_find_open($tenantId, $userId);
+    $tasks = tempo_task_find_open($tenantId, $userId);
     $icsTasks = [];
     foreach ($tasks as $t) {
         if ($t['due_at'] === null || $t['due_at'] === '') {
@@ -166,5 +166,5 @@ function task_ics(array $input): array
             'deadline' => (string) $t['due_at'],
         ];
     }
-    return ['status' => 'ok', 'ics' => planify_core_build_ics([], $icsTasks)];
+    return ['status' => 'ok', 'ics' => tempo_core_build_ics([], $icsTasks)];
 }

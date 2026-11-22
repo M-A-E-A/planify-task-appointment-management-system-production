@@ -1,11 +1,10 @@
-# PLANIFY — Design Kit (v1, Phase 0)
+# TEMPO — Design Kit (v1, Phase 0)
 
 - **Owner:** [DESIGN] · **Status:** delivered from verified code · **Date:** 2026-11-19
 - **Sources of truth (code wins over the production brief on conflicts):**
-  - `public/assets/css/planify.css` (1,660 lines, tokens + components)
-  - `public/assets/js/planify.js`, `public/assets/js/planify-core.js`, `public/assets/js/universities.js`
-  - `public/index.html`, `public/login.html`, `public/register.html`
-  - `FRONTEND.md`, `README.md`
+  - `public/assets/css/tempo.css` (1,660 lines, tokens + components)
+  - `public/assets/js/tempo.js`, `public/assets/js/tempo-core.js`, `public/assets/js/universities.js`
+  - `public/index.html`, `public/login.html`, `public/register.html`  - `FRONTEND.md`, `README.md`
 - Conflicts between the production brief (§4) and the shipped tokens are recorded in `docs/DECISIONS.md`.
 
 ## 1. Colour
@@ -24,8 +23,8 @@ Derived via `color-mix()` (`--paper-2`, `--rule-2`, `--ghost`, `--today-bg`, …
 
 ### 1.2 Accents (action)
 
-Paper-tuned bases (`[data-accent=…]`): green `#1F6F50`, blue `#2B5F9E`, violet `#6C5CE7`, rose `#B8455F`, amber `#96680F`.
-Night-tuned bases (`[data-theme="dark"][data-accent=…]`): green `#1F6F50`, blue `#3D7FD4`, violet `#8C6BF5`, rose `#E05A78`, amber `#C98A1E`.
+Paper-tuned bases (`[data-accent=…]`): indigo `#4338CA`, blue `#2B5F9E`, violet `#6C5CE7`, rose `#B8455F`, amber `#96680F`.
+Night-tuned bases (`[data-theme="dark"][data-accent=…]`): indigo `#4338CA`, blue `#3D7FD4`, violet `#8C6BF5`, rose `#E05A78`, amber `#C98A1E`.
 
 Semantic: purple `#6C5CE7`, orange `#D97941`, red `#C24B4B` (+`-t`/`-2` tints via color-mix).
 
@@ -50,7 +49,7 @@ Buttons (primary/secondary/text/icon/round + disabled + focus-visible), segmente
 
 ## 5. Accessibility & motion
 
-- `:focus-visible` 2px green; `.sr-only`; kanban keyboard parity; ARIA roles on palette/zen/timer/notifications; `prefers-reduced-motion` override; print stylesheet; PWA; responsive breakpoints **1100 / 820 / 580** px (code) covering the brief's 1440 / 820 / 390 verification set.
+- `:focus-visible` 2px indigo; `.sr-only`; kanban keyboard parity; ARIA roles on palette/zen/timer/notifications; `prefers-reduced-motion` override; print stylesheet; PWA; responsive breakpoints **1100 / 820 / 580** px (code) covering the brief's 1440 / 820 / 390 verification set.
 
 ## 6. Brief-vs-code deltas (recorded in `docs/DECISIONS.md`)
 

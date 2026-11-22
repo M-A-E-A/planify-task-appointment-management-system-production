@@ -1824,6 +1824,29 @@ function initIntro(){
   if(!intro)return;
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reveals=intro.querySelectorAll('.reveal');
+  const M = window.__tempoMotion;
+
+  /* Motion (motion.dev) hero entrance — staggered opacity choreography via Motion's vanilla API.
+     Falls back silently when Motion is unavailable or reduced-motion is on (CSS .reveal path takes over). */
+  function motionHeroIn(){
+    if(reduce || !M || typeof M.animate !== 'function')return false;
+    const seq=[
+      [intro.querySelector('.kicker'),0,0.9],
+      [intro.querySelector('h1'),0.12,1.0],
+      [intro.querySelector('.intro-hero>p'),0.24,0.85],
+      [intro.querySelector('.intro-cta'),0.36,0.8],
+      [intro.querySelector('.dateline'),0.48,0.7],
+      [intro.querySelector('.scroll-cue'),0.6,0.6],
+    ];
+    for(const [el,delay,dur] of seq){
+      if(!el)continue;
+      try{
+        const a=M.animate(el,{opacity:1},{duration:dur,ease:'easeOut',delay:delay});
+      }catch(e){}
+    }
+    return true;
+  }
+  motionHeroIn();
 
   function finish(immediate){
     document.body.classList.remove('intro-active');

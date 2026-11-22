@@ -8,5 +8,8 @@
     "test:unit": "node --test \"tests/unit/*.test.js\"",
     "test:e2e": "node tests/e2e/smoke.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "motion": "^14.14.0"
+  }
 }

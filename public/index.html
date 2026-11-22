@@ -23,6 +23,11 @@
     d.dataset.textsize=localStorage.getItem('tempo.textsize')||'default';
   }catch(e){}})();
   </script>
+  <script type="module">
+  /* Motion (motion.dev v14) — animation engine for the Tempo landing redesign */
+  import { animate, scroll, stagger } from "https://unpkg.com/motion@14.14.0/dist/es/index.mjs";
+  window.__tempoMotion = { animate, scroll, stagger };
+  </script>
   <script src="assets/js/universities.js" defer></script>
   <script src="assets/js/i18n.js" defer></script>
   <script src="assets/js/tempo-core.js" defer></script>

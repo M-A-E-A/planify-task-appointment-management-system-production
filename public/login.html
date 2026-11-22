@@ -20,6 +20,11 @@
     d.dataset.textsize=localStorage.getItem('tempo.textsize')||'default';
   }catch(e){}})();
   </script>
+  <script type="module">
+  /* Motion (motion.dev v14) — animation engine for the Tempo auth redesign */
+  import { animate, scroll, stagger } from "https://unpkg.com/motion@14.14.0/dist/es/index.mjs";
+  window.__tempoMotion = { animate, scroll, stagger };
+  </script>
 </head>
 <body class="redirect-body">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -84,6 +89,20 @@
       identity.setCustomValidity(identityError(identity.value));
       if (!form.checkValidity()) { form.reportValidity(); return; }
       location.href = 'index.html#dashboard';
+    });
+  })();
+
+  /* Motion (motion.dev) — auth card entrance choreography */
+  (function () {
+    var M = window.__tempoMotion;
+    if (!M || typeof M.animate !== 'function') return;
+    var card = document.querySelector('.auth-card');
+    if (!card) return;
+    var els = [card.querySelector('.eyebrow'), card.querySelector('h1'), card.querySelector('.lead'), card.querySelector('form'), card.querySelector('.auth-switch')].filter(Boolean);
+    els.forEach(function (el, i) {
+      try {
+        M.animate(el, { opacity: 1 }, { duration: 0.7, delay: 0.12 + i * 0.08, ease: 'easeOut' });
+      } catch (e) {}
     });
   })();
   </script>
